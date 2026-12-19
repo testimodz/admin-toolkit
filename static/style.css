@@ -190,3 +190,4 @@ pre.log { background: var(--panel); border: 1px solid var(--line); border-radius
   .attn li { align-items: flex-start; flex-direction: column; gap: .3rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+[hidden] { display: none !important; }

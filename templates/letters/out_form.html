@@ -34,9 +34,10 @@
   </label>
   <label>Ditujukan kepada
     <input name="tujuan" list="people" value="{{ data.tujuan or '' }}" required autocomplete="off">
-    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
     {% if errors.tujuan %}<span class="err">{{ errors.tujuan }}</span>{% endif %}
   </label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data orang. Simpan sekalian.</label>
   <label>Alamat tujuan <span class="hint">Kosongkan untuk "di Tempat", atau ambil dari Data orang bila namanya sama.</span>
     <textarea name="alamat_tujuan" rows="2">{{ data.alamat_tujuan or '' }}</textarea>
   </label>
@@ -56,4 +57,5 @@
     <a class="btn ghost" href="{{ url_for('letters.out_list') }}">Batal</a>
   </div>
 </form>
+<script src="{{ url_for('static', filename='people.js') }}"></script>
 {% endblock %}

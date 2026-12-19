@@ -21,9 +21,10 @@
   </div>
   <label>Pelanggan
     <input name="pelanggan" list="people" value="{{ data.pelanggan or '' }}" required autocomplete="off">
-    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
     {% if errors.pelanggan %}<span class="err">{{ errors.pelanggan }}</span>{% endif %}
   </label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data orang. Simpan sekalian.</label>
   <label>Alamat <span class="hint">Kosongkan untuk mengambil dari Data orang bila namanya sama.</span>
     <textarea name="alamat" rows="2">{{ data.alamat or '' }}</textarea>
   </label>
@@ -47,4 +48,5 @@
   </div>
 </form>
 <script src="{{ url_for('static', filename='items.js') }}"></script>
+<script src="{{ url_for('static', filename='people.js') }}"></script>
 {% endblock %}

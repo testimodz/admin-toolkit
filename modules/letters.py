@@ -9,7 +9,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
 from werkzeug.utils import secure_filename
 
 from db import get_db
-from modules.sales import fill_alamat, get_settings, people_names, save_setting
+from modules.sales import ensure_person, fill_alamat, get_settings, people_names, save_setting
 
 bp = Blueprint("letters", __name__, url_prefix="/surat")
 
@@ -172,6 +172,8 @@ def out_form(pid=None):
                 else:
                     db.execute(f"INSERT INTO letters_out ({', '.join(OUT_COLS)}) VALUES ({', '.join('?' * len(OUT_COLS))})",
                                [data[c] for c in OUT_COLS])
+                if request.form.get("simpan_orang"):
+                    ensure_person(data["tujuan"], data["alamat_tujuan"], "Lainnya")
                 db.commit()
             except sqlite3.IntegrityError:
                 db.rollback()
@@ -246,13 +248,15 @@ def in_form(pid=None):
             else:
                 db.execute(f"INSERT INTO letters_in ({', '.join(cols)}, no_agenda) VALUES ({', '.join('?' * len(cols))}, ?)",
                            [data.get(c) for c in cols] + [next_agenda(data["tanggal_terima"])])
+            if request.form.get("simpan_orang"):
+                ensure_person(data["pengirim"], "", "Lainnya")
             db.commit()
             if old_file and old_file != data.get("file"):
                 remove_file(old_file)
             flash("Surat masuk disimpan.")
             return redirect(url_for("letters.in_list"))
     return render_template("letters/in_form.html", tab="in", data=data, errors=errors, editing=editing,
-                           status_list=STATUS_IN)
+                           status_list=STATUS_IN, people=people_names())
 
 
 @bp.route("/masuk/<int:pid>/disposisi")

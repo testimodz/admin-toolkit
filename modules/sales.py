@@ -1,7 +1,7 @@
 import base64
 import re
 import sqlite3
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
@@ -176,8 +176,17 @@ def check(data, required, items=None):
 
 
 def people_names():
-    return [r["nama"] for r in get_db().execute(
-        "SELECT nama FROM people WHERE aktif = 1 ORDER BY nama COLLATE NOCASE")]
+    return [dict(r) for r in get_db().execute(
+        "SELECT nama, alamat FROM people WHERE aktif = 1 ORDER BY nama COLLATE NOCASE")]
+
+
+def ensure_person(nama, alamat="", kategori="Pelanggan"):
+    """Simpan ke Data orang bila namanya belum ada (tidak membuat duplikat)."""
+    db = get_db()
+    if not nama or db.execute("SELECT 1 FROM people WHERE nama = ? COLLATE NOCASE", [nama]).fetchone():
+        return
+    db.execute("INSERT INTO people (nama, kategori, alamat, aktif, dibuat) VALUES (?, ?, ?, 1, ?)",
+               [nama, kategori, alamat or None, datetime.now().isoformat(timespec="seconds")])
 
 
 def fill_alamat(nama):
@@ -280,6 +289,8 @@ def invoice_form(pid=None):
                 new_id = upsert("invoices", INV_COLS, data, pid)
                 replace_items("invoice_items", "invoice_id", new_id, items,
                               ("deskripsi", "qty", "satuan", "harga"))
+                if f.get("simpan_orang"):
+                    ensure_person(data["pelanggan"], data["alamat"])
                 db.commit()
             except sqlite3.IntegrityError:
                 db.rollback()
@@ -360,6 +371,8 @@ def delivery_form(pid=None):
             try:
                 new_id = upsert("delivery_notes", DEL_COLS, data, pid)
                 replace_items("delivery_items", "note_id", new_id, items, ("deskripsi", "qty", "satuan"))
+                if f.get("simpan_orang"):
+                    ensure_person(data["penerima"], data["alamat"])
                 db.commit()
             except sqlite3.IntegrityError:
                 db.rollback()
@@ -434,6 +447,8 @@ def receipt_form(pid=None):
         if not errors:
             try:
                 upsert("receipts", RCP_COLS, data, pid)
+                if f.get("simpan_orang"):
+                    ensure_person(data["diterima_dari"])
                 if f.get("tandai_lunas") and data["invoice_id"]:
                     db.execute("UPDATE invoices SET status = 'Lunas' WHERE id = ?", [data["invoice_id"]])
                 db.commit()

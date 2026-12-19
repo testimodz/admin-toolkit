@@ -16,9 +16,11 @@
     <label>Tanggal surat <input type="date" name="tanggal_surat" value="{{ data.tanggal_surat or '' }}"></label>
   </div>
   <label>Pengirim
-    <input name="pengirim" value="{{ data.pengirim or '' }}" required autofocus>
+    <input name="pengirim" list="people" value="{{ data.pengirim or '' }}" required autofocus autocomplete="off">
+    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
     {% if errors.pengirim %}<span class="err">{{ errors.pengirim }}</span>{% endif %}
   </label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data orang. Simpan sekalian.</label>
   <label>Perihal
     <input name="perihal" value="{{ data.perihal or '' }}" required>
     {% if errors.perihal %}<span class="err">{{ errors.perihal }}</span>{% endif %}
@@ -36,4 +38,5 @@
     <a class="btn ghost" href="{{ url_for('letters.in_list') }}">Batal</a>
   </div>
 </form>
+<script src="{{ url_for('static', filename='people.js') }}"></script>
 {% endblock %}

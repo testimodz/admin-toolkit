@@ -15,9 +15,10 @@
   </div>
   <label>Diterima dari
     <input name="diterima_dari" list="people" value="{{ data.diterima_dari or '' }}" required autocomplete="off">
-    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
     {% if errors.diterima_dari %}<span class="err">{{ errors.diterima_dari }}</span>{% endif %}
   </label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data orang. Simpan sekalian.</label>
   <div class="two">
     <label>Jumlah (Rp)
       <input type="number" name="jumlah" min="0" step="1" value="{{ data.jumlah or '' }}" required>
@@ -39,4 +40,5 @@
     <a class="btn ghost" href="{{ url_for('sales.receipts') }}">Batal</a>
   </div>
 </form>
+<script src="{{ url_for('static', filename='people.js') }}"></script>
 {% endblock %}
