@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='print.css') }}">
+</head>
+<body>
+  <div class="bar">
+    <span>{% block title_bar %}{% endblock %}</span>
+    <div>
+      <button class="primary" onclick="window.print()">Cetak atau simpan PDF</button>
+      <button onclick="window.close()">Tutup</button>
+    </div>
+  </div>
+  <article class="sheet" style="--accent: {{ s.warna }}; --on-accent: {{ s.warna_teks }}">
+    <header class="head">
+      <div class="brand">
+        {% if s.logo %}<img class="logo" src="{{ s.logo }}" alt="">{% endif %}
+        <div>
+          <div class="biz">{{ s.nama_usaha }}</div>
+          {% if s.alamat %}<div class="addr">{{ s.alamat }}</div>{% endif %}
+          {% if s.telepon %}<div class="addr">{{ s.telepon }}</div>{% endif %}
+          {% if s.email %}<div class="addr">{{ s.email }}</div>{% endif %}
+        </div>
+      </div>
+      {% block doc_head %}
+      <div class="doc">
+        <div class="doc-title">{% block doc_title %}{% endblock %}</div>
+        <div class="doc-no">{{ d.nomor }}</div>
+        {% block doc_extra %}{% endblock %}
+      </div>
+      {% endblock %}
+    </header>
+    {% block body %}{% endblock %}
+  </article>
+</body>
+</html>

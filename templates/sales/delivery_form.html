@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "sales/_items.html" as m %}
+{% block title %}{{ 'Ubah surat jalan' if editing else 'Buat surat jalan' }}{% endblock %}
+{% block content %}
+{% include "sales/_tabs.html" %}
+<h1>{{ 'Ubah surat jalan' if editing else 'Buat surat jalan' }}</h1>
+
+<form method="post" class="form wide">
+  <input type="hidden" name="invoice_id" value="{{ data.invoice_id or '' }}">
+  <div class="two">
+    <label>Nomor surat jalan
+      <input name="nomor" value="{{ data.nomor or '' }}" required>
+      {% if errors.nomor %}<span class="err">{{ errors.nomor }}</span>{% endif %}
+    </label>
+    <label>Tanggal <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required></label>
+  </div>
+  <label>Penerima
+    <input name="penerima" list="people" value="{{ data.penerima or '' }}" required autocomplete="off">
+    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    {% if errors.penerima %}<span class="err">{{ errors.penerima }}</span>{% endif %}
+  </label>
+  <label>Alamat pengiriman <textarea name="alamat" rows="2">{{ data.alamat or '' }}</textarea></label>
+  <div class="two">
+    <label>Kendaraan / no. polisi <input name="kendaraan" value="{{ data.kendaraan or '' }}"></label>
+    <label>Sopir <input name="sopir" value="{{ data.sopir or '' }}"></label>
+  </div>
+
+  <div>
+    {{ m.table(items, false) }}
+    {% if errors.items %}<span class="err">{{ errors.items }}</span><br>{% endif %}
+    <button type="button" class="btn ghost" id="add-row">Tambah baris</button>
+  </div>
+
+  <label>Catatan <textarea name="catatan" rows="2">{{ data.catatan or '' }}</textarea></label>
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan surat jalan' }}</button>
+    <a class="btn ghost" href="{{ url_for('sales.deliveries') }}">Batal</a>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='items.js') }}"></script>
+{% endblock %}

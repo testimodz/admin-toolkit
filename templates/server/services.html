@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Layanan{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<div class="head">
+  <h1>Layanan</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('server.services') }}">Cek ulang</a>
+    <a class="btn" href="{{ url_for('server.service_form') }}">Tambah layanan</a>
+  </div>
+</div>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Nama</th><th>Jenis</th><th>Target</th><th>Status</th><th class="num">Respons</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.nama }}</td>
+      <td>{{ types[r.jenis] }}</td>
+      <td>{{ r.target }}</td>
+      <td><span class="tag {{ 'ok' if r.ok else 'bad' }}">{{ 'Aktif' if r.ok else 'Bermasalah' }}</span><br><span class="muted">{{ r.detail }}</span></td>
+      <td class="num">{{ r.ms }} ms</td>
+      <td class="row-actions">
+        <a href="{{ url_for('server.service_form', pid=r.id) }}">Ubah</a>
+        <form method="post" action="{{ url_for('server.service_delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus {{ r.nama|e }} dari daftar?')"><button class="link danger">Hapus</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">Dicek pukul {{ checked_at }}. Setiap pengecekan dibatasi 3 detik.</p>
+{% else %}
+<p class="empty">Belum ada layanan yang dipantau. <a href="{{ url_for('server.service_form') }}">Tambah layanan</a>, misalnya situs web, port database, atau unit systemd seperti nginx.service.</p>
+{% endif %}
+{% endblock %}

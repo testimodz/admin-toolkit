@@ -1,0 +1,5 @@
+<nav class="tabs">
+  <a href="{{ url_for('letters.out_list') }}" class="{{ 'on' if tab == 'out' }}">Surat keluar</a>
+  <a href="{{ url_for('letters.in_list') }}" class="{{ 'on' if tab == 'in' }}">Surat masuk</a>
+  <a href="{{ url_for('letters.tpl_list') }}" class="{{ 'on' if tab == 'tpl' }}">Template</a>
+</nav>

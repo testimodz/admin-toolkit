@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah kwitansi' if editing else 'Buat kwitansi' }}{% endblock %}
+{% block content %}
+{% include "sales/_tabs.html" %}
+<h1>{{ 'Ubah kwitansi' if editing else 'Buat kwitansi' }}</h1>
+
+<form method="post" class="form">
+  <input type="hidden" name="invoice_id" value="{{ data.invoice_id or '' }}">
+  <div class="two">
+    <label>Nomor kwitansi
+      <input name="nomor" value="{{ data.nomor or '' }}" required>
+      {% if errors.nomor %}<span class="err">{{ errors.nomor }}</span>{% endif %}
+    </label>
+    <label>Tanggal <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required></label>
+  </div>
+  <label>Diterima dari
+    <input name="diterima_dari" list="people" value="{{ data.diterima_dari or '' }}" required autocomplete="off">
+    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    {% if errors.diterima_dari %}<span class="err">{{ errors.diterima_dari }}</span>{% endif %}
+  </label>
+  <div class="two">
+    <label>Jumlah (Rp)
+      <input type="number" name="jumlah" min="0" step="1" value="{{ data.jumlah or '' }}" required>
+      {% if errors.jumlah %}<span class="err">{{ errors.jumlah }}</span>{% endif %}
+    </label>
+    <label>Metode
+      <select name="metode">{% for x in metode %}<option {{ 'selected' if data.metode == x }}>{{ x }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label>Untuk pembayaran
+    <textarea name="untuk" rows="2" required>{{ data.untuk or '' }}</textarea>
+    {% if errors.untuk %}<span class="err">{{ errors.untuk }}</span>{% endif %}
+  </label>
+  {% if data.invoice_id %}
+  <label class="check"><input type="checkbox" name="tandai_lunas" checked> Tandai invoice {{ inv_nomor }} sebagai lunas</label>
+  {% endif %}
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan kwitansi' }}</button>
+    <a class="btn ghost" href="{{ url_for('sales.receipts') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

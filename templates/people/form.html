@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah data' if editing else 'Tambah orang' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Ubah data' if editing else 'Tambah orang' }}</h1>
+
+<form method="post" class="form">
+  <label>Nama
+    <input name="nama" value="{{ data.nama or '' }}" required autofocus>
+    {% if errors.nama %}<span class="err">{{ errors.nama }}</span>{% endif %}
+  </label>
+
+  <div class="two">
+    <label>Kategori
+      <select name="kategori">
+        {% for c in categories %}<option {{ 'selected' if data.kategori == c }}>{{ c }}</option>{% endfor %}
+      </select>
+      {% if errors.kategori %}<span class="err">{{ errors.kategori }}</span>{% endif %}
+    </label>
+    <label>Nomor induk (NIP / NIS / no. anggota)
+      <input name="nomor_induk" value="{{ data.nomor_induk or '' }}">
+    </label>
+  </div>
+
+  <div class="two">
+    <label>Telepon
+      <input name="telepon" value="{{ data.telepon or '' }}" inputmode="tel">
+    </label>
+    <label>Email
+      <input name="email" value="{{ data.email or '' }}" inputmode="email">
+      {% if errors.email %}<span class="err">{{ errors.email }}</span>{% endif %}
+    </label>
+  </div>
+
+  <label>Alamat
+    <textarea name="alamat" rows="2">{{ data.alamat or '' }}</textarea>
+  </label>
+  <label>Catatan
+    <textarea name="catatan" rows="3">{{ data.catatan or '' }}</textarea>
+  </label>
+  <label class="check">
+    <input type="checkbox" name="aktif" {{ 'checked' if data.aktif }}> Masih aktif
+  </label>
+
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan' }}</button>
+    <a class="btn ghost" href="{{ url_for('people.index') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "print_base.html" %}
+{% block title %}Laporan kas {{ periode }}{% endblock %}
+{% block title_bar %}Laporan kas {{ periode }}{% endblock %}
+{% block doc_head %}
+<div class="doc">
+  <div class="doc-title">Laporan kas</div>
+  <div class="doc-no">{{ periode }}</div>
+</div>
+{% endblock %}
+{% block body %}
+<section class="sumrow">
+  <div><span class="lbl">Saldo awal</span><strong>{{ awal|rp }}</strong></div>
+  <div><span class="lbl">Uang masuk</span><strong>{{ tot.masuk|rp }}</strong></div>
+  <div><span class="lbl">Uang keluar</span><strong>{{ tot.keluar|rp }}</strong></div>
+  <div class="end"><span class="lbl">Saldo akhir</span><strong>{{ akhir|rp }}</strong></div>
+</section>
+
+{% if mode == 'bulan' %}
+<table class="lines">
+  <thead><tr><th>Tanggal</th><th>Uraian</th><th class="r">Masuk</th><th class="r">Keluar</th><th class="r">Saldo</th></tr></thead>
+  <tbody>
+    <tr><td></td><td><em>Saldo awal</em></td><td></td><td></td><td class="r">{{ awal|rp }}</td></tr>
+  {% for e in entries %}
+    <tr>
+      <td class="r" style="text-align:left">{{ e.tanggal|tgl }}</td>
+      <td>{{ e.kategori }}{% if e.keterangan %}: {{ e.keterangan }}{% endif %}</td>
+      <td class="r">{{ e.jumlah|rp if e.jenis == 'Masuk' else '' }}</td>
+      <td class="r">{{ e.jumlah|rp if e.jenis == 'Keluar' else '' }}</td>
+      <td class="r">{{ e.saldo|rp }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="c">Tidak ada transaksi pada bulan ini.</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr class="total"><td colspan="2">Jumlah</td><td class="r">{{ tot.masuk|rp }}</td><td class="r">{{ tot.keluar|rp }}</td><td class="r">{{ akhir|rp }}</td></tr></tfoot>
+</table>
+{% else %}
+<table class="lines">
+  <thead><tr><th>Bulan</th><th class="r">Masuk</th><th class="r">Keluar</th><th class="r">Selisih</th><th class="r">Saldo</th></tr></thead>
+  <tbody>
+  {% for m in months %}
+    <tr><td>{{ m.nama }}</td>
+      <td class="r">{{ m.masuk|rp if m.masuk else '' }}</td><td class="r">{{ m.keluar|rp if m.keluar else '' }}</td>
+      <td class="r">{{ m.selisih|rp if (m.masuk or m.keluar) else '' }}</td><td class="r">{{ m.saldo|rp }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr class="total"><td>Jumlah</td><td class="r">{{ tot.masuk|rp }}</td><td class="r">{{ tot.keluar|rp }}</td><td class="r">{{ tot.selisih|rp }}</td><td class="r">{{ akhir|rp }}</td></tr></tfoot>
+</table>
+{% endif %}
+
+<div class="two-col recap">
+  {% for jenis, judul in (('Masuk', 'Uang masuk per kategori'), ('Keluar', 'Uang keluar per kategori')) %}
+  <div>
+    <div class="lbl-h">{{ judul }}</div>
+    {% if kat[jenis] %}
+    <table class="mini">{% for k in kat[jenis] %}<tr><td>{{ k.kategori }}</td><td class="r">{{ k.n|rp }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="pledge">Tidak ada.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="sign" style="justify-content:space-between">
+  <div class="col"><p class="pledge">Dibuat oleh</p><div class="space"></div>Tanggal: ....................</div>
+  <div class="col"><p class="pledge">Mengetahui</p><div class="space"></div><strong>{{ s.penandatangan or s.nama_usaha }}</strong></div>
+</div>
+{% endblock %}

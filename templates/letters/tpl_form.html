@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah template' if editing else 'Buat template' }}{% endblock %}
+{% block content %}
+{% include "letters/_tabs.html" %}
+<h1>{{ 'Ubah template' if editing else 'Buat template' }}</h1>
+<form method="post" class="form wide">
+  <label>Nama template
+    <input name="nama" value="{{ data.nama or '' }}" required autofocus>
+    {% if errors.nama %}<span class="err">{{ errors.nama }}</span>{% endif %}
+  </label>
+  <label>Perihal <input name="perihal" value="{{ data.perihal or '' }}"></label>
+  <label>Isi surat <span class="hint">Tandai bagian yang harus diisi dengan [kurung siku].</span>
+    <textarea name="isi" rows="12" required>{{ data.isi or '' }}</textarea>
+    {% if errors.isi %}<span class="err">{{ errors.isi }}</span>{% endif %}
+  </label>
+  <div class="actions">
+    <button class="btn">Simpan template</button>
+    <a class="btn ghost" href="{{ url_for('letters.tpl_list') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

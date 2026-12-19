@@ -1,0 +1,41 @@
+{% extends "print_base.html" %}
+{% block title %}Disposisi {{ '%03d'|format(d.no_agenda) }}/{{ d.tanggal_terima[:4] }}{% endblock %}
+{% block title_bar %}Lembar disposisi{% endblock %}
+{% block doc_head %}
+<div class="doc">
+  <div class="doc-title">Disposisi</div>
+  <div class="doc-no">Agenda {{ '%03d'|format(d.no_agenda) }}/{{ d.tanggal_terima[:4] }}</div>
+</div>
+{% endblock %}
+{% block body %}
+<table class="info">
+  <tr><td>Surat dari</td><td><strong>{{ d.pengirim }}</strong></td></tr>
+  <tr><td>Nomor surat</td><td>{{ d.nomor_surat or '-' }}</td></tr>
+  <tr><td>Tanggal surat</td><td>{{ (d.tanggal_surat|tgl) if d.tanggal_surat else '-' }}</td></tr>
+  <tr><td>Tanggal diterima</td><td>{{ d.tanggal_terima|tgl }}</td></tr>
+  <tr><td>Perihal</td><td><strong>{{ d.perihal }}</strong></td></tr>
+  {% if d.ringkasan %}<tr><td>Ringkasan</td><td class="pre">{{ d.ringkasan }}</td></tr>{% endif %}
+</table>
+
+<div class="two-col">
+  <div>
+    <div class="lbl-h">Diteruskan kepada</div>
+    {% for _ in range(5) %}<div class="opt"><span class="tick"></span><span class="fill"></span></div>{% endfor %}
+  </div>
+  <div>
+    <div class="lbl-h">Instruksi</div>
+    {% for t in ('Untuk diketahui', 'Untuk diproses', 'Untuk ditindaklanjuti', 'Untuk dibalas', 'Koordinasikan dengan pihak terkait', 'Arsipkan', 'Segera, selesaikan hari ini') %}
+    <div class="opt"><span class="tick"></span>{{ t }}</div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="lbl-h">Catatan</div>
+{% if d.tindak_lanjut %}<p class="pre">{{ d.tindak_lanjut }}</p>{% endif %}
+{% for _ in range(4) %}<div class="ruled"></div>{% endfor %}
+
+<div class="sign" style="justify-content:space-between">
+  <div class="col"><p class="pledge">Pemberi disposisi</p><div class="space"></div>Tanggal: ....................</div>
+  <div class="col"><p class="pledge">Penerima disposisi</p><div class="space"></div>Tanggal: ....................</div>
+</div>
+{% endblock %}

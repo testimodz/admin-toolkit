@@ -1,0 +1,20 @@
+{% macro row(it, priced) %}
+<tr>
+  <td><input name="deskripsi" value="{{ it.deskripsi or '' }}" placeholder="Nama barang atau jasa" aria-label="Uraian"></td>
+  <td style="width:6rem"><input class="num" name="qty" type="number" step="any" min="0" value="{{ it.qty if it.qty is defined and it.qty != '' else 1 }}" aria-label="Jumlah"></td>
+  <td style="width:6rem"><input name="satuan" value="{{ it.satuan or '' }}" placeholder="pcs" aria-label="Satuan"></td>
+  {% if priced %}
+  <td style="width:9rem"><input class="num" name="harga" type="number" step="1" min="0" value="{{ it.harga if it.harga is defined else 0 }}" aria-label="Harga satuan"></td>
+  <td class="line" style="width:9rem">Rp 0</td>
+  {% endif %}
+  <td style="width:4rem"><button type="button" class="link danger rm">Hapus</button></td>
+</tr>
+{% endmacro %}
+
+{% macro table(items, priced) %}
+<table class="items">
+  <thead><tr><th>Uraian</th><th>Jumlah</th><th>Satuan</th>{% if priced %}<th>Harga satuan</th><th class="num">Subtotal</th>{% endif %}<th></th></tr></thead>
+  <tbody id="items">{% for it in (items or [{}]) %}{{ row(it, priced) }}{% endfor %}</tbody>
+</table>
+<template id="row-tpl">{{ row({}, priced) }}</template>
+{% endmacro %}

@@ -1,0 +1,12 @@
+# data usaha (database, arsip surat, backup, log) tidak boleh masuk repo
+data/
+
+# lingkungan Python
+.venv/
+__pycache__/
+*.pyc
+
+# editor dan sistem
+.idea/
+.vscode/
+.DS_Store

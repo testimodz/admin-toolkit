@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "sales/_items.html" as m %}
+{% block title %}{{ 'Ubah invoice' if editing else 'Buat invoice' }}{% endblock %}
+{% block content %}
+{% include "sales/_tabs.html" %}
+<h1>{{ 'Ubah invoice' if editing else 'Buat invoice' }}</h1>
+
+<form method="post" class="form wide">
+  <div class="two">
+    <label>Nomor invoice
+      <input name="nomor" value="{{ data.nomor or '' }}" required>
+      {% if errors.nomor %}<span class="err">{{ errors.nomor }}</span>{% endif %}
+    </label>
+    <label>Status
+      <select name="status">{% for s in statuses %}<option {{ 'selected' if data.status == s }}>{{ s }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <div class="two">
+    <label>Tanggal <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required></label>
+    <label>Jatuh tempo <input type="date" name="jatuh_tempo" value="{{ data.jatuh_tempo or '' }}"></label>
+  </div>
+  <label>Pelanggan
+    <input name="pelanggan" list="people" value="{{ data.pelanggan or '' }}" required autocomplete="off">
+    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    {% if errors.pelanggan %}<span class="err">{{ errors.pelanggan }}</span>{% endif %}
+  </label>
+  <label>Alamat <span class="hint">Kosongkan untuk mengambil dari Data orang bila namanya sama.</span>
+    <textarea name="alamat" rows="2">{{ data.alamat or '' }}</textarea>
+  </label>
+
+  <div>
+    {{ m.table(items, true) }}
+    {% if errors.items %}<span class="err">{{ errors.items }}</span><br>{% endif %}
+    <button type="button" class="btn ghost" id="add-row">Tambah baris</button>
+  </div>
+
+  <div class="two">
+    <label>Diskon (Rp) <input type="number" name="diskon" min="0" step="1" value="{{ data.diskon or 0 }}"></label>
+    <label>PPN (%) <input type="number" name="ppn" min="0" step="any" value="{{ data.ppn or 0 }}"></label>
+  </div>
+  <dl class="sum"><dt>Subtotal</dt><dd id="sub">Rp 0</dd><dt>Total</dt><dd id="grand">Rp 0</dd></dl>
+
+  <label>Catatan <textarea name="catatan" rows="2">{{ data.catatan or '' }}</textarea></label>
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan invoice' }}</button>
+    <a class="btn ghost" href="{{ url_for('sales.invoices') }}">Batal</a>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='items.js') }}"></script>
+{% endblock %}

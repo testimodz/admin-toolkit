@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah surat' if editing else 'Buat surat' }}{% endblock %}
+{% block content %}
+{% include "letters/_tabs.html" %}
+<h1>{{ 'Ubah surat' if editing else 'Buat surat' }}</h1>
+
+{% if not editing and templates %}
+<form method="get" class="filters">
+  <select name="template" aria-label="Template" style="width:auto">
+    {% for t in templates %}<option value="{{ t.id }}">{{ t.nama }}</option>{% endfor %}
+  </select>
+  <button class="btn ghost">Pakai template</button>
+  <span class="muted">Mengganti isi form di bawah dengan template.</span>
+</form>
+{% endif %}
+
+<form method="post" class="form wide">
+  <div class="two">
+    <label>Nomor surat
+      <input name="nomor" value="{{ data.nomor or '' }}" required>
+      {% if errors.nomor %}<span class="err">{{ errors.nomor }}</span>{% endif %}
+    </label>
+    <label>Tanggal <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required></label>
+  </div>
+  <div class="two">
+    <label>Sifat
+      <select name="sifat">{% for x in sifat_list %}<option {{ 'selected' if data.sifat == x }}>{{ x }}</option>{% endfor %}</select>
+    </label>
+    <label>Lampiran <input name="lampiran" value="{{ data.lampiran or '' }}" placeholder="contoh: 1 berkas"></label>
+  </div>
+  <label>Perihal
+    <input name="perihal" value="{{ data.perihal or '' }}" required>
+    {% if errors.perihal %}<span class="err">{{ errors.perihal }}</span>{% endif %}
+  </label>
+  <label>Ditujukan kepada
+    <input name="tujuan" list="people" value="{{ data.tujuan or '' }}" required autocomplete="off">
+    <datalist id="people">{% for n in people %}<option value="{{ n }}">{% endfor %}</datalist>
+    {% if errors.tujuan %}<span class="err">{{ errors.tujuan }}</span>{% endif %}
+  </label>
+  <label>Alamat tujuan <span class="hint">Kosongkan untuk "di Tempat", atau ambil dari Data orang bila namanya sama.</span>
+    <textarea name="alamat_tujuan" rows="2">{{ data.alamat_tujuan or '' }}</textarea>
+  </label>
+  <label>Isi surat <span class="hint">Salam pembuka "Dengan hormat," ditambahkan otomatis. Ganti teks dalam [kurung siku] sebelum mencetak.</span>
+    <textarea name="isi" rows="12" required>{{ data.isi or '' }}</textarea>
+    {% if errors.isi %}<span class="err">{{ errors.isi }}</span>{% endif %}
+  </label>
+  <div class="two">
+    <label>Penandatangan <input name="penandatangan" value="{{ data.penandatangan or '' }}"></label>
+    <label>Jabatan <input name="jabatan" value="{{ data.jabatan or '' }}"></label>
+  </div>
+  <label>Tembusan <span class="hint">Satu penerima per baris.</span>
+    <textarea name="tembusan" rows="2">{{ data.tembusan or '' }}</textarea>
+  </label>
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan surat' }}</button>
+    <a class="btn ghost" href="{{ url_for('letters.out_list') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

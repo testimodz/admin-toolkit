@@ -1,0 +1,47 @@
+{% extends "print_base.html" %}
+{% block title %}Surat jalan {{ d.nomor }}{% endblock %}
+{% block title_bar %}Surat jalan {{ d.nomor }}{% endblock %}
+{% block doc_title %}Surat jalan{% endblock %}
+{% block body %}
+<section class="parties">
+  <div>
+    <div class="lbl">Dikirim kepada</div>
+    <div class="who">{{ d.penerima }}</div>
+    {% if d.alamat %}<div class="addr">{{ d.alamat }}</div>{% endif %}
+  </div>
+  <dl class="facts">
+    <dt>Tanggal</dt><dd>{{ d.tanggal|tgl }}</dd>
+    {% if d.inv_nomor %}<dt>Invoice</dt><dd>{{ d.inv_nomor }}</dd>{% endif %}
+    {% if d.kendaraan %}<dt>Kendaraan</dt><dd>{{ d.kendaraan }}</dd>{% endif %}
+    {% if d.sopir %}<dt>Sopir</dt><dd>{{ d.sopir }}</dd>{% endif %}
+  </dl>
+</section>
+
+<table class="lines">
+  <thead><tr><th class="idx">No</th><th>Nama barang</th><th class="r">Jumlah</th><th>Satuan</th><th class="c">Diterima</th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr><td class="idx">{{ loop.index }}</td><td>{{ i.deskripsi }}</td>
+        <td class="r">{{ i.qty|qty }}</td><td>{{ i.satuan or '' }}</td>
+        <td class="c"><span class="tick"></span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if d.catatan %}<div class="note" style="margin-bottom:4mm"><span class="lbl">Catatan</span>{{ d.catatan }}</div>{% endif %}
+
+<div class="sign three">
+  <div class="col">
+    <p class="pledge">Barang diterima lengkap dan baik</p>
+    <div class="space"></div>Penerima
+  </div>
+  <div class="col">
+    <p class="pledge">&nbsp;</p>
+    <div class="space"></div>Sopir{% if d.sopir %}: {{ d.sopir }}{% endif %}
+  </div>
+  <div class="col">
+    <p class="pledge">{{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}</p>
+    <div class="space"></div><strong>{{ s.penandatangan or s.nama_usaha }}</strong>
+  </div>
+</div>
+{% endblock %}

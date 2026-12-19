@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% include "sales/_tabs.html" %}
+<div class="head">
+  <h1>{{ title }}</h1>
+  <a class="btn" href="{{ new_url }}">{{ new_label }}</a>
+</div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Cari nomor atau nama" aria-label="Cari">
+  {% if kind == 'invoice' %}
+  <select name="status" aria-label="Status">
+    <option value="">Semua status</option>
+    {% for s in statuses %}<option {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <button class="btn ghost">Terapkan</button>
+</form>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr>
+    <th>Nomor</th><th>Tanggal</th>
+    {% if kind == 'invoice' %}<th>Pelanggan</th><th class="num">Total</th><th>Status</th>
+    {% elif kind == 'delivery' %}<th>Penerima</th><th>Invoice</th>
+    {% else %}<th>Diterima dari</th><th class="num">Jumlah</th><th>Invoice</th>{% endif %}
+    <th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.nomor }}</td><td>{{ r.tanggal|tgl }}</td>
+      {% if kind == 'invoice' %}
+        <td>{{ r.pelanggan }}</td>
+        <td class="num">{{ r.total|rp }}</td>
+        <td><span class="tag {{ 'ok' if r.status == 'Lunas' else 'warn' if r.status == 'Belum dibayar' }}">{{ r.status }}</span>{% if r.telat %} <span class="tag bad">lewat jatuh tempo</span>{% endif %}</td>
+      {% elif kind == 'delivery' %}
+        <td>{{ r.penerima }}</td><td>{{ r.inv_nomor or '' }}</td>
+      {% else %}
+        <td>{{ r.diterima_dari }}</td><td class="num">{{ r.jumlah|rp }}</td><td>{{ r.inv_nomor or '' }}</td>
+      {% endif %}
+      <td class="acts">
+        <a href="{{ url_for('sales.' ~ kind ~ '_print', pid=r.id) }}" target="_blank">Cetak</a>
+        <a href="{{ url_for('sales.' ~ kind ~ '_form', pid=r.id) }}">Ubah</a>
+        {% if kind == 'invoice' %}
+          <a href="{{ url_for('sales.delivery_form', dari_invoice=r.id) }}">Surat jalan</a>
+          <a href="{{ url_for('sales.receipt_form', dari_invoice=r.id) }}">Kwitansi</a>
+          {% if r.status == 'Belum dibayar' %}
+          <form method="post" action="{{ url_for('sales.invoice_status', pid=r.id) }}">
+            <input type="hidden" name="status" value="Lunas"><button class="link">Tandai lunas</button>
+          </form>
+          {% endif %}
+        {% endif %}
+        <form method="post" action="{{ url_for('sales.' ~ kind ~ '_delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus {{ r.nomor|e }}? Data tidak bisa dikembalikan.')">
+          <button class="link danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">{{ rows|length }} dokumen ditampilkan.</p>
+{% else %}
+<p class="empty">Belum ada data. <a href="{{ new_url }}">{{ new_label }}</a> untuk memulai.</p>
+{% endif %}
+{% endblock %}

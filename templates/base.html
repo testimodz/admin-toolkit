@@ -1,0 +1,41 @@
+{% import "_icons.html" as ic %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Toolkit Administrasi{% endblock %} - {{ brand.nama_usaha }}</title>
+  <style>:root{--brand:{{ brand.warna }};--on-brand:{{ brand.warna_teks }};--brand-dark:{{ brand.aksen_gelap }};--brand-lite:{{ brand.aksen_terang }};--on-brand-lite:{{ brand.teks_terang }};}</style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Langsung ke isi halaman</a>
+  {% set ep = request.endpoint or '' %}
+  <div class="app">
+    <aside class="side">
+      <a class="brand" href="{{ url_for('home') }}">
+        {% if brand.logo %}<img src="{{ brand.logo }}" alt="">{% endif %}
+        <span>{{ brand.nama_usaha }}</span>
+      </a>
+      <nav aria-label="Menu utama">
+        <a href="{{ url_for('home') }}" {% if ep == 'home' %}class="on" aria-current="page"{% endif %}>{{ ic.icon('home') }}Beranda</a>
+        {% for m in modules %}
+          {% if m.ready %}
+            {% set here = ep.split('.')[0] == m.endpoint.split('.')[0] and ep != 'sales.settings' %}
+            <a href="{{ url_for(m.endpoint) }}" {% if here %}class="on" aria-current="page"{% endif %}>{{ ic.icon(m.icon) }}{{ m.label }}</a>
+          {% else %}
+            <span class="soon" title="Belum dibuat">{{ ic.icon(m.icon) }}{{ m.label }}</span>
+          {% endif %}
+        {% endfor %}
+      </nav>
+      <a class="foot {{ 'on' if ep == 'sales.settings' }}" href="{{ url_for('sales.settings') }}">{{ ic.icon('settings') }}Pengaturan usaha</a>
+    </aside>
+    <main id="main">
+      {% with msgs = get_flashed_messages() %}
+        {% for msg in msgs %}<p class="flash" role="status">{{ msg }}</p>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

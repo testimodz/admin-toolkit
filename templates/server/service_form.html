@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah layanan' if editing else 'Tambah layanan' }}{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<h1>{{ 'Ubah layanan' if editing else 'Tambah layanan' }}</h1>
+<form method="post" class="form">
+  <label>Nama
+    <input name="nama" value="{{ data.nama or '' }}" required autofocus placeholder="contoh: Website toko">
+    {% if errors.nama %}<span class="err">{{ errors.nama }}</span>{% endif %}
+  </label>
+  <label>Jenis pengecekan
+    <select name="jenis">{% for k, v in types.items() %}<option value="{{ k }}" {{ 'selected' if data.jenis == k }}>{{ v }}</option>{% endfor %}</select>
+    {% if errors.jenis %}<span class="err">{{ errors.jenis }}</span>{% endif %}
+  </label>
+  <label>Target
+    <input name="target" value="{{ data.target or '' }}" required>
+    <span class="hint">Situs web: https://contoh.com. Port: 127.0.0.1:5432. systemd: nginx.service.</span>
+    {% if errors.target %}<span class="err">{{ errors.target }}</span>{% endif %}
+  </label>
+  <div class="actions">
+    <button class="btn">Simpan</button>
+    <a class="btn ghost" href="{{ url_for('server.services') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

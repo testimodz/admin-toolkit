@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Laporan keuangan{% endblock %}
+{% block content %}
+{% include "finance/_tabs.html" %}
+<div class="head">
+  <h1>Laporan {{ tahun }}</h1>
+  <div class="actions">
+  <a class="btn ghost" href="{{ url_for('finance.report_print', tahun=tahun) }}" target="_blank">Cetak laporan {{ tahun }}</a>
+  <form method="get" class="filters" style="margin:0">
+    <select name="tahun" aria-label="Tahun" style="width:auto" onchange="this.form.submit()">
+      {% for y in years %}<option {{ 'selected' if y == tahun }}>{{ y }}</option>{% endfor %}
+    </select>
+  </form>
+  </div>
+</div>
+
+<div class="figs">
+  <div><span class="muted">Uang masuk</span><strong class="pos">{{ tot.masuk|rp }}</strong></div>
+  <div><span class="muted">Uang keluar</span><strong class="neg">{{ tot.keluar|rp }}</strong></div>
+  <div><span class="muted">Selisih</span><strong>{{ tot.selisih|rp }}</strong></div>
+</div>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Bulan</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Selisih</th><th style="width:30%"></th></tr></thead>
+  <tbody>
+  {% for m in months %}
+    <tr>
+      <td>{% if m.masuk or m.keluar %}<a href="{{ url_for('finance.report_print', bulan=m.bln) }}" target="_blank" title="Cetak laporan {{ m.nama }}">{{ m.nama }}</a>{% else %}{{ m.nama }}{% endif %}</td>
+      <td class="num">{{ m.masuk|rp if m.masuk else '' }}</td>
+      <td class="num">{{ m.keluar|rp if m.keluar else '' }}</td>
+      <td class="num">{{ m.selisih|rp if (m.masuk or m.keluar) else '' }}</td>
+      <td class="bars" aria-hidden="true">
+        <span class="in" style="width:{{ m.pm }}%"></span>
+        <span class="out" style="width:{{ m.pk }}%"></span>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="two cats">
+  {% for jenis, title, cls in (('Masuk', 'Uang masuk per kategori', 'pos'), ('Keluar', 'Uang keluar per kategori', 'neg')) %}
+  <div>
+    <h2>{{ title }}</h2>
+    {% if kat[jenis] %}
+    <table>
+      {% for k in kat[jenis] %}<tr><td>{{ k.kategori }}</td><td class="num {{ cls }}">{{ k.n|rp }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="muted">Belum ada data.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

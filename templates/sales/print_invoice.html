@@ -1,0 +1,53 @@
+{% extends "print_base.html" %}
+{% block title %}Invoice {{ d.nomor }}{% endblock %}
+{% block title_bar %}Invoice {{ d.nomor }}{% endblock %}
+{% block doc_title %}Invoice{% endblock %}
+{% block doc_extra %}
+  {% if d.status != 'Belum dibayar' %}<span class="chip {{ 'void' if d.status == 'Dibatalkan' }}">{{ d.status }}</span>{% endif %}
+{% endblock %}
+{% block body %}
+<section class="parties">
+  <div>
+    <div class="lbl">Ditagihkan kepada</div>
+    <div class="who">{{ d.pelanggan }}</div>
+    {% if d.alamat %}<div class="addr">{{ d.alamat }}</div>{% endif %}
+  </div>
+  <dl class="facts">
+    <dt>Tanggal</dt><dd>{{ d.tanggal|tgl }}</dd>
+    {% if d.jatuh_tempo %}<dt>Jatuh tempo</dt><dd>{{ d.jatuh_tempo|tgl }}</dd>{% endif %}
+  </dl>
+</section>
+
+<table class="lines">
+  <thead><tr><th class="idx">No</th><th>Uraian</th><th class="r">Jumlah</th><th class="r">Harga satuan</th><th class="r">Subtotal</th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr><td class="idx">{{ loop.index }}</td><td>{{ i.deskripsi }}</td>
+        <td class="r">{{ i.qty|qty }} {{ i.satuan or '' }}</td>
+        <td class="r">{{ i.harga|rp }}</td><td class="r">{{ i.jumlah|rp }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<section class="foot">
+  <div class="notes">
+    <div class="note say"><span class="lbl">Terbilang</span>{{ terbilang }}</div>
+    {% if s.rekening %}<div class="note"><span class="lbl">Pembayaran ke</span>{{ s.rekening }}</div>{% endif %}
+    {% if d.catatan %}<div class="note"><span class="lbl">Catatan</span>{{ d.catatan }}</div>{% endif %}
+  </div>
+  <table class="sum">
+    <tr><td>Subtotal</td><td class="r">{{ tot.subtotal|rp }}</td></tr>
+    {% if tot.diskon %}<tr><td>Diskon</td><td class="r">-{{ tot.diskon|rp }}</td></tr>{% endif %}
+    {% if d.ppn %}<tr><td>PPN {{ d.ppn|qty }}%</td><td class="r">{{ tot.pajak|rp }}</td></tr>{% endif %}
+    <tr class="grand"><td>Total</td><td class="r">{{ tot.total|rp }}</td></tr>
+  </table>
+</section>
+
+<div class="sign">
+  <div class="col">
+    {{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}
+    <div class="space"></div>
+    <strong>{{ s.penandatangan or s.nama_usaha }}</strong>
+  </div>
+</div>
+{% endblock %}

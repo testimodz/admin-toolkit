@@ -1,0 +1,4 @@
+<nav class="tabs">
+  <a href="{{ url_for('finance.index') }}" class="{{ 'on' if tab == 'cash' }}">Kas</a>
+  <a href="{{ url_for('finance.report') }}" class="{{ 'on' if tab == 'report' }}">Laporan</a>
+</nav>

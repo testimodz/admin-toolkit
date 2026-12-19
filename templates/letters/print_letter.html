@@ -1,0 +1,38 @@
+{% extends "print_base.html" %}
+{% block title %}Surat {{ d.nomor }}{% endblock %}
+{% block title_bar %}Surat {{ d.nomor }}{% endblock %}
+{% block doc_head %}{% endblock %}
+{% block body %}
+<div class="letter">
+  <p class="l-date">{{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}</p>
+
+  <table class="l-meta">
+    <tr><td>Nomor</td><td>:</td><td>{{ d.nomor }}</td></tr>
+    {% if d.sifat != 'Biasa' %}<tr><td>Sifat</td><td>:</td><td>{{ d.sifat }}</td></tr>{% endif %}
+    {% if d.lampiran %}<tr><td>Lampiran</td><td>:</td><td>{{ d.lampiran }}</td></tr>{% endif %}
+    <tr><td>Perihal</td><td>:</td><td><strong>{{ d.perihal }}</strong></td></tr>
+  </table>
+
+  <div class="l-to">
+    <span>Yth. <strong>{{ d.tujuan }}</strong></span>
+    <span class="pre">{{ d.alamat_tujuan or 'di Tempat' }}</span>
+  </div>
+
+  <p>Dengan hormat,</p>
+  <div class="l-body">{{ d.isi }}</div>
+
+  <div class="l-sign">
+    <p>Hormat kami,</p>
+    <div class="space"></div>
+    <strong class="name">{{ d.penandatangan or s.penandatangan or s.nama_usaha }}</strong>
+    {% if d.jabatan %}<div>{{ d.jabatan }}</div>{% endif %}
+  </div>
+
+  {% if tembusan %}
+  <div class="l-cc">
+    <div>Tembusan:</div>
+    <ol>{% for t in tembusan %}<li>{{ t }}</li>{% endfor %}</ol>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

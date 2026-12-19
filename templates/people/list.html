@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Data orang{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Data orang</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('people.export', **filters) }}">Ekspor CSV</a>
+    <a class="btn" href="{{ url_for('people.new') }}">Tambah orang</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Cari nama, nomor induk, email, telepon" aria-label="Cari">
+  <select name="kategori" aria-label="Kategori">
+    <option value="">Semua kategori</option>
+    {% for c in categories %}<option {{ 'selected' if filters.kategori == c }}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status">
+    <option value="aktif" {{ 'selected' if filters.status == 'aktif' }}>Aktif</option>
+    <option value="nonaktif" {{ 'selected' if filters.status == 'nonaktif' }}>Nonaktif</option>
+    <option value="semua" {{ 'selected' if filters.status == 'semua' }}>Semua</option>
+  </select>
+  <button class="btn ghost">Terapkan</button>
+</form>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Nama</th><th>Kategori</th><th>Nomor induk</th><th>Kontak</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr class="{{ 'off' if not r.aktif }}">
+      <td>{{ r.nama }}{% if not r.aktif %} <span class="tag">nonaktif</span>{% endif %}</td>
+      <td>{{ r.kategori }}</td>
+      <td>{{ r.nomor_induk or '' }}</td>
+      <td>{{ r.telepon or '' }}{% if r.telepon and r.email %}<br>{% endif %}<span class="muted">{{ r.email or '' }}</span></td>
+      <td class="row-actions">
+        <a href="{{ url_for('people.edit', pid=r.id) }}">Ubah</a>
+        <form method="post" action="{{ url_for('people.delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus {{ r.nama|e }}? Data tidak bisa dikembalikan.')">
+          <button class="link danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">{{ rows|length }} data ditampilkan.</p>
+{% else %}
+<p class="empty">Tidak ada data yang cocok. Ubah filter atau <a href="{{ url_for('people.new') }}">tambah orang baru</a>.</p>
+{% endif %}
+{% endblock %}

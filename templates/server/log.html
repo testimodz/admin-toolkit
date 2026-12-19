@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<h1>Log</h1>
+
+<h2>Log aplikasi</h2>
+{% if lines %}<pre class="log">{{ lines|join('\n') }}</pre>
+<p class="muted">200 baris terakhir, terbaru di atas.</p>
+{% else %}<p class="empty">Belum ada catatan.</p>{% endif %}
+
+<h2>Log layanan systemd</h2>
+{% if units %}
+<form method="get" class="filters">
+  <select name="unit" aria-label="Unit" style="width:auto">{% for u in units %}<option {{ 'selected' if u == unit }}>{{ u }}</option>{% endfor %}</select>
+  <select name="n" aria-label="Jumlah baris" style="width:auto">{% for x in (50, 100, 200, 500) %}<option value="{{ x }}" {{ 'selected' if x == n }}>{{ x }} baris</option>{% endfor %}</select>
+  <button class="btn ghost">Tampilkan</button>
+</form>
+{% if journal is not none %}<pre class="log">{{ journal }}</pre>
+<p class="muted">Kalau muncul pesan izin ditolak, tambahkan user kamu ke grup <code>systemd-journal</code>.</p>{% endif %}
+{% else %}
+<p class="muted">Tambahkan layanan berjenis systemd di tab Layanan untuk melihat lognya di sini.</p>
+{% endif %}
+{% endblock %}

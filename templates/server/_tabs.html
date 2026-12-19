@@ -1,0 +1,6 @@
+<nav class="tabs">
+  <a href="{{ url_for('server.index') }}" class="{{ 'on' if tab == 'status' }}">Status</a>
+  <a href="{{ url_for('server.services') }}" class="{{ 'on' if tab == 'services' }}">Layanan</a>
+  <a href="{{ url_for('server.backups') }}" class="{{ 'on' if tab == 'backup' }}">Backup</a>
+  <a href="{{ url_for('server.logs') }}" class="{{ 'on' if tab == 'log' }}">Log</a>
+</nav>

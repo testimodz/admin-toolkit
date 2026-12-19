@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ic %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Beranda</h1>
+  <span class="muted">{{ today }}</span>
+</div>
+
+{% if brand.nama_usaha == 'Nama Usaha Anda' %}
+<p class="notice"><span>Isi nama usaha, logo, dan warna supaya muncul di aplikasi dan semua dokumen cetak.</span>
+  <a class="btn" href="{{ url_for('sales.settings') }}">Buka pengaturan usaha</a></p>
+{% endif %}
+
+<h2>Perlu perhatian</h2>
+<div class="attn">
+  {% if sales.telat %}
+  <section>
+    <h3>Invoice lewat jatuh tempo ({{ sales.telat|length }})</h3>
+    <ul>
+      {% for r in sales.telat[:5] %}
+      <li>
+        <span><strong>{{ r.pelanggan }}</strong><br><span class="muted">{{ r.nomor }}, jatuh tempo {{ r.jatuh_tempo|tgl }}</span></span>
+        <span class="end"><span class="num">{{ r.total|rp }}</span><a href="{{ url_for('sales.receipt_form', dari_invoice=r.id) }}">Buat kwitansi</a></span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if sales.telat|length > 5 %}<a href="{{ url_for('sales.invoices', status='Belum dibayar') }}">Lihat semua invoice yang belum dibayar</a>{% endif %}
+  </section>
+  {% endif %}
+  {% if letters.baru %}
+  <section>
+    <h3>Surat masuk belum selesai ({{ letters.masuk_aktif }})</h3>
+    <ul>
+      {% for r in letters.baru %}
+      <li>
+        <span><strong>{{ r.pengirim }}</strong><br><span class="muted">{{ r.perihal }}, diterima {{ r.tanggal_terima|tgl }}</span></span>
+        <span class="end"><span class="tag {{ 'warn' if r.status == 'Baru' }}">{{ r.status }}</span><a href="{{ url_for('letters.in_form', pid=r.id) }}">Buka</a></span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if letters.masuk_aktif > 5 %}<a href="{{ url_for('letters.in_list') }}">Lihat semua surat masuk</a>{% endif %}
+  </section>
+  {% endif %}
+  {% if not sales.telat and not letters.baru %}
+  <section><p class="muted" style="margin:0">Tidak ada invoice yang lewat jatuh tempo, dan semua surat masuk sudah selesai ditangani.</p></section>
+  {% endif %}
+</div>
+
+<h2>Bulan ini</h2>
+<div class="strip">
+  <div><span>Uang masuk</span><strong class="pos">{{ cash.masuk|rp }}</strong></div>
+  <div><span>Uang keluar</span><strong class="neg">{{ cash.keluar|rp }}</strong></div>
+  <div><span>Piutang ({{ sales.belum }} invoice)</span><strong>{{ sales.nilai|rp }}</strong></div>
+  <div><span>Orang aktif</span><strong>{{ stats.total }}</strong></div>
+</div>
+
+<h2>Pintasan</h2>
+<div class="shortcuts">
+  <a class="btn" href="{{ url_for('sales.invoice_form') }}">Buat invoice</a>
+  <a class="btn ghost" href="{{ url_for('finance.form', jenis='Masuk') }}">Catat uang masuk</a>
+  <a class="btn ghost" href="{{ url_for('finance.form', jenis='Keluar') }}">Catat uang keluar</a>
+  <a class="btn ghost" href="{{ url_for('letters.in_form') }}">Catat surat masuk</a>
+  <a class="btn ghost" href="{{ url_for('letters.out_form') }}">Buat surat</a>
+</div>
+
+<h2>Semua modul</h2>
+<ul class="rows">
+  {% for m in modules %}
+  <li>
+    {{ ic.icon(m.icon) }}
+    {% if m.ready %}<a href="{{ url_for(m.endpoint) }}">{{ m.label }}</a>{% else %}<span class="soon">{{ m.label }} (belum dibuat)</span>{% endif %}
+    <span class="muted">{{ m.desc }}</span>
+  </li>
+  {% endfor %}
+</ul>
+
+<p class="muted" style="margin-top:1.5rem">
+  {% if server.last_backup %}Backup terakhir: {{ server.last_backup }}. <a href="{{ url_for('server.backups') }}">Kelola backup</a>
+  {% else %}Belum ada backup. <a href="{{ url_for('server.backups') }}">Buat backup sekarang</a>.{% endif %}
+</p>
+{% endblock %}

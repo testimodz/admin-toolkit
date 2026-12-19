@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% include "letters/_tabs.html" %}
+<div class="head">
+  <h1>{{ title }}</h1>
+  <a class="btn" href="{{ new_url }}">{{ new_label }}</a>
+</div>
+
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari nomor, nama, atau perihal" aria-label="Cari">
+  <button class="btn ghost">Cari</button>
+</form>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr>
+    {% if kind == 'out' %}<th>Nomor</th><th>Tanggal</th><th>Tujuan</th><th>Perihal</th>
+    {% elif kind == 'in' %}<th>Agenda</th><th>Diterima</th><th>Pengirim</th><th>Perihal</th><th>Status</th>
+    {% else %}<th>Nama template</th><th>Perihal</th>{% endif %}
+    <th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      {% if kind == 'out' %}
+        <td>{{ r.nomor }}</td><td>{{ r.tanggal|tgl }}</td><td>{{ r.tujuan }}</td><td>{{ r.perihal }}</td>
+      {% elif kind == 'in' %}
+        <td>{{ '%03d'|format(r.no_agenda) }}/{{ r.tanggal_terima[:4] }}</td>
+        <td>{{ r.tanggal_terima|tgl }}</td>
+        <td>{{ r.pengirim }}{% if r.nomor_surat %}<br><span class="muted">{{ r.nomor_surat }}</span>{% endif %}</td>
+        <td>{{ r.perihal }}</td>
+        <td><span class="tag {{ 'ok' if r.status == 'Selesai' else 'warn' if r.status == 'Baru' }}">{{ r.status }}</span></td>
+      {% else %}
+        <td>{{ r.nama }}</td><td>{{ r.perihal or '' }}</td>
+      {% endif %}
+      <td class="acts">
+        {% if kind == 'out' %}
+          <a href="{{ url_for('letters.out_print', pid=r.id) }}" target="_blank">Cetak</a>
+          <a href="{{ url_for('letters.out_form', pid=r.id) }}">Ubah</a>
+        {% elif kind == 'in' %}
+          {% if r.file %}<a href="{{ url_for('letters.in_file', pid=r.id) }}" target="_blank">Lihat berkas</a>{% endif %}
+          <a href="{{ url_for('letters.in_dispo', pid=r.id) }}" target="_blank">Disposisi</a>
+          <a href="{{ url_for('letters.in_form', pid=r.id) }}">Ubah</a>
+          {% if r.status != 'Selesai' %}
+          <form method="post" action="{{ url_for('letters.in_status', pid=r.id) }}">
+            <input type="hidden" name="status" value="Selesai"><button class="link">Tandai selesai</button>
+          </form>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('letters.out_form', template=r.id) }}">Pakai</a>
+          <a href="{{ url_for('letters.tpl_form', pid=r.id) }}">Ubah</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('letters.' ~ kind ~ '_delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus data ini? Tidak bisa dikembalikan.')">
+          <button class="link danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">{{ rows|length }} data ditampilkan.</p>
+{% else %}
+<p class="empty">Belum ada data. <a href="{{ new_url }}">{{ new_label }}</a> untuk memulai.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+<nav class="tabs">
+  <a href="{{ url_for('sales.invoices') }}" class="{{ 'on' if tab == 'invoice' }}">Invoice</a>
+  <a href="{{ url_for('sales.deliveries') }}" class="{{ 'on' if tab == 'delivery' }}">Surat jalan</a>
+  <a href="{{ url_for('sales.receipts') }}" class="{{ 'on' if tab == 'receipt' }}">Kwitansi</a>
+</nav>

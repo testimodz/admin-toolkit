@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Backup{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<div class="head">
+  <h1>Backup</h1>
+  <form method="post" action="{{ url_for('server.backup_create') }}"><button class="btn">Buat backup sekarang</button></form>
+</div>
+<p class="muted">Setiap backup berisi database dan semua berkas arsip surat dalam satu file zip.</p>
+
+<form method="post" action="{{ url_for('server.backup_settings') }}" class="filters">
+  <label class="check" style="display:flex;align-items:center;gap:.5rem">
+    <input type="checkbox" name="otomatis" style="width:auto" {{ 'checked' if otomatis }}> Backup otomatis tiap 24 jam saat aplikasi dipakai
+  </label>
+  <label style="display:flex;align-items:center;gap:.5rem">Simpan
+    <input type="number" name="simpan" min="1" max="365" value="{{ simpan }}" style="width:5rem"> backup terbaru
+  </label>
+  <button class="btn ghost">Simpan pengaturan</button>
+</form>
+
+{% if items %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Waktu</th><th>Berkas</th><th class="num">Ukuran</th><th></th></tr></thead>
+  <tbody>
+  {% for b in items %}
+    <tr>
+      <td>{{ b.waktu.date().isoformat()|tgl }}, {{ b.waktu.strftime('%H:%M') }}</td>
+      <td>{{ b.nama }}</td><td class="num">{{ b.ukuran|ukuran }}</td>
+      <td class="row-actions">
+        <a href="{{ url_for('server.backup_download', nama=b.nama) }}">Unduh</a>
+        <form method="post" action="{{ url_for('server.backup_delete', nama=b.nama) }}"
+              onsubmit="return confirm('Hapus backup ini?')"><button class="link danger">Hapus</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Belum ada backup.</p>
+{% endif %}
+
+<h2>Memulihkan data</h2>
+<ol class="muted">
+  <li>Hentikan aplikasi (Ctrl+C di terminal).</li>
+  <li>Ekstrak file zip backup yang dipilih ke folder sementara.</li>
+  <li>Salin <code>toolkit.db</code> ke folder <code>data/</code> menggantikan yang lama, dan isi folder <code>arsip/</code> ke <code>data/arsip/</code>.</li>
+  <li>Jalankan lagi aplikasi.</li>
+</ol>
+<p class="muted">Simpan juga salinan backup di luar komputer ini, misalnya flashdisk atau penyimpanan cloud, supaya aman kalau disk rusak.</p>
+{% endblock %}

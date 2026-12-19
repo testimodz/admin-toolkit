@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah transaksi' if editing else 'Catat transaksi' }}{% endblock %}
+{% block content %}
+{% include "finance/_tabs.html" %}
+<h1>{{ 'Ubah transaksi' if editing else ('Catat uang ' ~ data.jenis|lower) }}</h1>
+<form method="post" class="form">
+  <div class="two">
+    <label>Jenis
+      <select name="jenis">{% for j in jenis_list %}<option {{ 'selected' if data.jenis == j }}>{{ j }}</option>{% endfor %}</select>
+    </label>
+    <label>Tanggal
+      <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required>
+      {% if errors.tanggal %}<span class="err">{{ errors.tanggal }}</span>{% endif %}
+    </label>
+  </div>
+  <div class="two">
+    <label>Kategori
+      <input name="kategori" list="cats" value="{{ data.kategori or '' }}" required autocomplete="off" {{ 'autofocus' if not editing }}>
+      <datalist id="cats">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+      {% if errors.kategori %}<span class="err">{{ errors.kategori }}</span>{% endif %}
+    </label>
+    <label>Metode
+      <select name="metode">{% for x in metode %}<option {{ 'selected' if data.metode == x }}>{{ x }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label>Jumlah (Rp)
+    <input type="number" name="jumlah" min="1" step="1" value="{{ data.jumlah or '' }}" required>
+    {% if errors.jumlah %}<span class="err">{{ errors.jumlah }}</span>{% endif %}
+  </label>
+  <label>Keterangan <textarea name="keterangan" rows="2">{{ data.keterangan or '' }}</textarea></label>
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan' }}</button>
+    <a class="btn ghost" href="{{ url_for('finance.index') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

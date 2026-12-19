@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah surat masuk' if editing else 'Catat surat masuk' }}{% endblock %}
+{% block content %}
+{% include "letters/_tabs.html" %}
+<h1>{{ 'Ubah surat masuk' if editing else 'Catat surat masuk' }}</h1>
+
+<form method="post" class="form wide" enctype="multipart/form-data">
+  <div class="two">
+    <label>Tanggal diterima <input type="date" name="tanggal_terima" value="{{ data.tanggal_terima or '' }}" required></label>
+    <label>Status
+      <select name="status">{% for x in status_list %}<option {{ 'selected' if data.status == x }}>{{ x }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <div class="two">
+    <label>Nomor surat <input name="nomor_surat" value="{{ data.nomor_surat or '' }}"></label>
+    <label>Tanggal surat <input type="date" name="tanggal_surat" value="{{ data.tanggal_surat or '' }}"></label>
+  </div>
+  <label>Pengirim
+    <input name="pengirim" value="{{ data.pengirim or '' }}" required autofocus>
+    {% if errors.pengirim %}<span class="err">{{ errors.pengirim }}</span>{% endif %}
+  </label>
+  <label>Perihal
+    <input name="perihal" value="{{ data.perihal or '' }}" required>
+    {% if errors.perihal %}<span class="err">{{ errors.perihal }}</span>{% endif %}
+  </label>
+  <label>Ringkasan isi <textarea name="ringkasan" rows="3">{{ data.ringkasan or '' }}</textarea></label>
+  <label>Tindak lanjut atau disposisi <textarea name="tindak_lanjut" rows="2">{{ data.tindak_lanjut or '' }}</textarea></label>
+  <label>Berkas scan <span class="hint">PDF, PNG, JPG, atau WebP, maksimal 5 MB.</span>
+    {% if data.file %}<span>Berkas saat ini: <a href="{{ url_for('letters.in_file', pid=data.id) }}" target="_blank">{{ data.file_name }}</a>. Pilih berkas baru untuk menggantinya.</span>{% endif %}
+    <input type="file" name="berkas" accept=".pdf,.png,.jpg,.jpeg,.webp">
+    {% if errors.berkas %}<span class="err">{{ errors.berkas }}</span>{% endif %}
+  </label>
+  {% if data.file %}<label class="check"><input type="checkbox" name="hapus_berkas"> Hapus berkas saat ini</label>{% endif %}
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan' }}</button>
+    <a class="btn ghost" href="{{ url_for('letters.in_list') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Status server{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<div class="head">
+  <h1>Status server</h1>
+  <a class="btn ghost" href="{{ url_for('server.index') }}">Muat ulang</a>
+</div>
+
+{% macro bar(m) %}
+<div class="meter {{ 'crit' if m.pct >= 90 else 'warn' if m.pct >= 75 }}" role="img" aria-label="{{ m.pct }} persen terpakai"><span style="width:{{ m.pct }}%"></span></div>
+{% endmacro %}
+
+<div class="cards">
+  {% if uptime %}
+  <div class="card"><h2>Waktu aktif</h2><div class="big">{{ uptime }}</div></div>
+  {% endif %}
+  {% if load %}
+  <div class="card"><h2>Beban CPU ({{ load.cpus }} inti)</h2>
+    <div class="big">{{ '%.2f'|format(load.l1) }}</div>
+    {{ bar({'pct': load.pct}) }}
+    <span class="muted">Rata-rata 1, 5, 15 menit: {{ '%.2f'|format(load.l1) }}, {{ '%.2f'|format(load.l5) }}, {{ '%.2f'|format(load.l15) }}</span>
+  </div>
+  {% endif %}
+  {% if mem %}
+  <div class="card"><h2>Memori</h2>
+    <div class="big">{{ mem.pct }}%</div>{{ bar(mem) }}
+    <span class="muted">{{ mem.used|ukuran }} dari {{ mem.total|ukuran }} terpakai</span>
+  </div>
+  {% endif %}
+  {% for d in disks %}
+  <div class="card"><h2>{{ d.label }}</h2>
+    <div class="big">{{ d.pct }}%</div>{{ bar(d) }}
+    <span class="muted">{{ d.free|ukuran }} kosong dari {{ d.total|ukuran }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="two cats">
+  <div>
+    <h2>Data aplikasi</h2>
+    <dl class="kv">
+      <dt>Database</dt><dd>{{ sizes.db|ukuran }}</dd>
+      <dt>Arsip surat</dt><dd>{{ sizes.arsip|ukuran }}</dd>
+      <dt>Backup</dt><dd>{{ sizes.backup|ukuran }}</dd>
+    </dl>
+  </div>
+  <div>
+    <h2>Sistem</h2>
+    <dl class="kv">{% for k, v in info.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+  </div>
+</div>
+{% endblock %}
