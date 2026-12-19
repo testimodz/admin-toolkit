@@ -100,7 +100,7 @@ def _readable(h, bg, toward):
 
 
 def _on_color(h):
-    return "#ffffff" if _contrast(h, "#ffffff") >= _contrast(h, "#14202b") else "#14202b"
+    return "#ffffff" if _contrast(h, "#ffffff") >= _contrast(h, "#000000") else "#000000"
 
 
 def get_settings():
