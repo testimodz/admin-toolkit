@@ -17,7 +17,9 @@
   </div>
   <div class="two">
     <label>Tanggal <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required></label>
-    <label>Jatuh tempo <input type="date" name="jatuh_tempo" value="{{ data.jatuh_tempo or '' }}"></label>
+    <label>Jatuh tempo <span class="hint">Kosongkan untuk transaksi tunai/cash di tempat.</span>
+      <input type="date" name="jatuh_tempo" value="{{ data.jatuh_tempo or '' }}">
+    </label>
   </div>
   <label>Pelanggan
     <input name="pelanggan" list="people" value="{{ data.pelanggan or '' }}" required autocomplete="off">

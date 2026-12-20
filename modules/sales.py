@@ -1,7 +1,7 @@
 import base64
 import re
 import sqlite3
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
@@ -272,7 +272,7 @@ def invoice_form(pid=None):
     else:
         today = date.today()
         data = {"tanggal": today.isoformat(), "nomor": next_number("invoices", today.isoformat()),
-                "jatuh_tempo": (today + timedelta(days=14)).isoformat(),
+                "jatuh_tempo": "",
                 "diskon": 0, "ppn": 0, "status": STATUS[0]}
         items = []
     if request.method == "POST":
