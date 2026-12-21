@@ -1,25 +1,23 @@
 {% extends "print_base.html" %}
 {% block title %}Kwitansi {{ d.nomor }}{% endblock %}
 {% block title_bar %}Kwitansi {{ d.nomor }}{% endblock %}
-{% block doc_title %}Kwitansi{% endblock %}
+{% block doc_title %}<span class="sales-doc-title">Kwitansi</span>{% endblock %}
 {% block body %}
 <section class="ticket">
   <dl class="ledger">
     <dt>Tanggal</dt><dd>{{ d.tanggal|tgl }}</dd>
+    {% if d.inv_nomor %}<dt>No. invoice</dt><dd class="invoice-ref">{{ d.inv_nomor }}</dd>{% endif %}
     <dt>Telah terima dari</dt><dd>{{ d.diterima_dari }}</dd>
     <dt>Uang sejumlah</dt><dd class="say">{{ terbilang }}</dd>
     <dt>Untuk pembayaran</dt><dd>{{ d.untuk }}</dd>
     <dt>Metode</dt><dd>{{ d.metode }}</dd>
+    <dt>Jumlah diterima</dt><dd class="receipt-total">{{ d.jumlah|rp }}</dd>
   </dl>
   <div class="ticket-foot">
-    <div class="amount-wrap">
-      <span class="lbl">Jumlah diterima</span>
-      <div class="amount">{{ d.jumlah|rp }}</div>
-    </div>
     <div class="sign">
       <div class="col">
         {{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}
-        <div class="space">{% if d.jumlah > 5000000 %}<div class="meterai">Tempel meterai<br>Rp10.000</div>{% endif %}</div>
+        <div class="space"></div>
         <strong>{{ s.penandatangan or s.nama_usaha }}</strong>
         {% if s.jabatan_penandatangan %}<div class="receipt-role">{{ s.jabatan_penandatangan }}</div>{% endif %}
       </div>

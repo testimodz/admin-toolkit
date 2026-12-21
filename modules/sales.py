@@ -524,7 +524,10 @@ def receipt_delete(pid):
 
 @bp.route("/kwitansi/<int:pid>/cetak")
 def receipt_print(pid):
-    row = get_db().execute("SELECT * FROM receipts WHERE id = ?", [pid]).fetchone() or abort(404)
+    row = get_db().execute(
+        "SELECT r.*, i.nomor AS inv_nomor FROM receipts r "
+        "LEFT JOIN invoices i ON i.id = r.invoice_id WHERE r.id = ?", [pid]
+    ).fetchone() or abort(404)
     data = dict(row)
     data["untuk"] = receipt_description(data["invoice_id"], data["untuk"])
     return render_template("sales/print_receipt.html", d=data, s=get_settings(),

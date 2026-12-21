@@ -1,7 +1,7 @@
 {% extends "print_base.html" %}
 {% block title %}Invoice {{ d.nomor }}{% endblock %}
 {% block title_bar %}Invoice {{ d.nomor }}{% endblock %}
-{% block doc_title %}Invoice{% endblock %}
+{% block doc_title %}<span class="sales-doc-title">Invoice</span>{% endblock %}
 {% block doc_extra %}
   {% if d.status != 'Belum dibayar' %}<span class="chip {{ 'void' if d.status == 'Dibatalkan' }}">{{ d.status }}</span>{% endif %}
 {% endblock %}

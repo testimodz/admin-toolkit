@@ -33,6 +33,7 @@ body { margin: 0; background: #dfe3e7; color: var(--ink); font: 10.5pt/1.5 "Sego
 .doc-heading { text-align: center; margin: 0 0 7mm; }
 .doc { text-align: center; }
 .doc-title { font-size: 16pt; font-weight: 700; color: var(--ink); line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; }
+.sales-doc-title { color: var(--ink); font-weight: 700; }
 .doc-no { margin-top: 1mm; font-size: 10pt; font-weight: 600; }
 .chip { display: inline-block; margin-top: 2mm; padding: 0 2.5mm; border-radius: 2px; background: var(--accent);
         color: var(--on-accent); font-size: 9pt; font-weight: 600; }
@@ -99,7 +100,8 @@ table.lines tr { break-inside: avoid; }
 .note.say { font-style: italic; }
 table.sum { width: 80mm; border-collapse: collapse; flex-shrink: 0; }
 table.sum td { padding: 1.4mm 0; }
-table.sum tr.grand td { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 12pt; padding: 2.6mm 3mm; }
+table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: none; color: var(--ink);
+                        font-weight: 700; font-size: 12pt; padding: 2.6mm 3mm; }
 
 /* tanda tangan */
 .sign { display: flex; justify-content: flex-end; margin-top: 12mm; gap: 8mm; break-inside: avoid; }
@@ -108,8 +110,7 @@ table.sum tr.grand td { background: var(--accent); color: var(--on-accent); font
 .sign .space { height: 22mm; border-bottom: .75pt solid var(--ink); margin-bottom: 1.5mm;
                display: flex; align-items: center; justify-content: center; }
 .sign.three .col { width: 48mm; }
-.meterai { width: 30mm; height: 18mm; border: .75pt dashed var(--muted); color: var(--muted); font-size: 8.5pt;
-           display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+.sign.three .pledge { min-height: 11mm; }
 .pledge { margin: 0 0 2mm; font-size: 9.5pt; color: var(--muted); }
 
 /* kwitansi */
@@ -118,11 +119,10 @@ table.sum tr.grand td { background: var(--accent); color: var(--on-accent); font
 .ledger dt { color: var(--muted); padding: 2.5mm 0; border-bottom: .75pt solid var(--line); }
 .ledger dd { margin: 0; padding: 2.5mm 0; border-bottom: .75pt solid var(--line); min-height: 9mm; }
 .ledger dd.say { font-style: italic; font-weight: 600; }
-.amount-wrap { min-width: 70mm; }
-.amount-wrap > .lbl { display: block; margin-bottom: 2mm; }
-.amount { display: block; background: var(--accent); color: var(--on-accent); font-size: 18pt;
-          font-weight: 700; padding: 3.5mm 7mm; text-align: center; }
-.ticket-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12mm; }
+.ledger dd.invoice-ref { color: var(--ink); font-weight: 700; }
+.ledger dd.receipt-total { border: .75pt solid var(--line); color: var(--ink); font-weight: 700;
+                           padding: 1.75mm 3mm; }
+.ticket-foot { display: flex; justify-content: flex-end; align-items: flex-end; gap: 12mm; }
 .ticket-foot .sign { margin: 0; }
 .ticket-foot .sign .col { width: 58mm; }
 .receipt-role { color: var(--muted); font-size: 9pt; }
