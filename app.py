@@ -6,7 +6,7 @@ from flask import Flask, render_template
 
 import db
 import util
-from modules import finance, letters, people, sales, server
+from modules import finance, letters, people, sales, server, settings
 
 BASE = Path(__file__).parent
 
@@ -49,6 +49,7 @@ def create_app():
         logger.setLevel(logging.INFO)
 
     db.init_app(app, [people.SCHEMA, sales.SCHEMA, finance.SCHEMA, letters.SCHEMA, server.SCHEMA])
+    app.register_blueprint(settings.bp)
     app.register_blueprint(people.bp)
     app.register_blueprint(sales.bp)
     app.register_blueprint(finance.bp)
@@ -61,7 +62,7 @@ def create_app():
 
     @app.context_processor
     def inject_modules():
-        return {"modules": MODULES, "brand": sales.get_settings()}
+        return {"modules": MODULES, "brand": settings.get_settings()}
 
     @app.route("/")
     def home():

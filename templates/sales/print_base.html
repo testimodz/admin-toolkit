@@ -15,22 +15,37 @@
     </div>
   </div>
   <article class="sheet" style="--accent: {{ s.warna }}; --on-accent: {{ s.warna_teks }}">
+    {% set print_layout = layout|default('formal') %}
+    <div class="document-header {{ print_layout }}">
+    {% if print_layout == 'formal' and s.kop_surat %}
+    <div class="uploaded-letterhead" style="--letterhead-width: {{ s.kop_zoom }}%; --letterhead-max-height: {{ 35 * s.kop_zoom / 100 }}mm"><img src="{{ s.kop_surat }}" alt="Kop surat"></div>
+    {% else %}
     <header class="head">
       <div class="brand">
         {% if s.logo %}<img class="logo" src="{{ s.logo }}" alt="">{% endif %}
-        <div>
+        <div class="brand-info">
           <div class="biz">{{ s.nama_usaha }}</div>
-          {% if s.alamat %}<div class="addr">{{ s.alamat }}</div>{% endif %}
-          {% if s.telepon %}<div class="addr">{{ s.telepon }}</div>{% endif %}
-          {% if s.email %}<div class="addr">{{ s.email }}</div>{% endif %}
+          <div class="brand-contacts">
+            {% if s.alamat %}<span class="addr">{{ s.alamat }}</span>{% endif %}
+            {% if s.telepon %}<span class="addr">{{ s.telepon }}</span>{% endif %}
+            {% if s.email %}<span class="addr">{{ s.email }}</span>{% endif %}
+          </div>
         </div>
       </div>
-      <div class="doc">
-        <div class="doc-title">{% block doc_title %}{% endblock %}</div>
-        <div class="doc-no">{{ d.nomor }}</div>
-        {% block doc_extra %}{% endblock %}
-      </div>
     </header>
+    {% endif %}
+    {% if show_doc_heading|default(true) %}
+      <section class="doc-heading">
+        {% block doc_head %}
+        <div class="doc">
+          <div class="doc-title">{% block doc_title %}{% endblock %}</div>
+          <div class="doc-no">{{ d.nomor }}</div>
+          {% block doc_extra %}{% endblock %}
+        </div>
+        {% endblock %}
+      </section>
+    {% endif %}
+    </div>
     {% block body %}{% endblock %}
   </article>
 </body>

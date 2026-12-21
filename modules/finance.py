@@ -8,7 +8,9 @@ from flask import (Blueprint, Response, abort, flash, redirect, render_template,
                    request, url_for)
 
 from db import get_db
-from modules.sales import METODE, get_settings
+from modules.document_layouts import layout_for
+from modules.sales import METODE
+from modules.settings import get_settings
 from util import MONTHS, rnd, to_num
 
 bp = Blueprint("finance", __name__, url_prefix="/keuangan")
@@ -216,7 +218,8 @@ def report_print():
                "keluar": sum(e["jumlah"] for e in entries if e["jenis"] == "Keluar")}
         return render_template("finance/print_report.html", mode="bulan", s=get_settings(),
                                periode=f"{MONTHS[int(bulan[5:]) - 1]} {bulan[:4]}", awal=awal, akhir=run,
-                               entries=entries, tot=tot, kat=_recap(7, bulan))
+                               entries=entries, tot=tot, kat=_recap(7, bulan),
+                               layout=layout_for("finance"))
     tahun = request.args.get("tahun", "")
     if not re.fullmatch(r"\d{4}", tahun):
         tahun = str(date.today().year)
@@ -227,4 +230,5 @@ def report_print():
         run += m["selisih"]
         m["saldo"] = run
     return render_template("finance/print_report.html", mode="tahun", s=get_settings(), periode=f"Tahun {tahun}",
-                           awal=awal, akhir=run, months=months, tot=tot, kat=_recap(4, tahun))
+                           awal=awal, akhir=run, months=months, tot=tot, kat=_recap(4, tahun),
+                           layout=layout_for("finance"))

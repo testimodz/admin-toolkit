@@ -1,7 +1,6 @@
 {% extends "print_base.html" %}
 {% block title %}Surat {{ d.nomor }}{% endblock %}
 {% block title_bar %}Surat {{ d.nomor }}{% endblock %}
-{% block doc_title %}Surat{% endblock %}
 {% block body %}
 <div class="letter">
   <p class="l-date">{{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}</p>

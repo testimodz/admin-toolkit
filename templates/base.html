@@ -21,14 +21,14 @@
         <a href="{{ url_for('home') }}" {% if ep == 'home' %}class="on" aria-current="page"{% endif %}>{{ ic.icon('home') }}Beranda</a>
         {% for m in modules %}
           {% if m.ready %}
-            {% set here = ep.split('.')[0] == m.endpoint.split('.')[0] and ep != 'sales.settings' %}
+            {% set here = ep.split('.')[0] == m.endpoint.split('.')[0] %}
             <a href="{{ url_for(m.endpoint) }}" {% if here %}class="on" aria-current="page"{% endif %}>{{ ic.icon(m.icon) }}{{ m.label }}</a>
           {% else %}
             <span class="soon" title="Belum dibuat">{{ ic.icon(m.icon) }}{{ m.label }}</span>
           {% endif %}
         {% endfor %}
       </nav>
-      <a class="foot {{ 'on' if ep == 'sales.settings' }}" href="{{ url_for('sales.settings') }}">{{ ic.icon('settings') }}Pengaturan usaha</a>
+      <a class="foot {{ 'on' if ep == 'settings.index' }}" href="{{ url_for('settings.index') }}">{{ ic.icon('settings') }}Pengaturan</a>
     </aside>
     <main id="main">
       {% with msgs = get_flashed_messages() %}

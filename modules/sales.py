@@ -1,26 +1,17 @@
-import base64
-import re
 import sqlite3
 from datetime import date, datetime
-from io import BytesIO
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
-from PIL import Image, ImageChops, ImageDraw, ImageOps, UnidentifiedImageError
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from db import get_db
+from modules.document_layouts import layout_for
+from modules.settings import get_settings
 from util import nice, rnd, terbilang, to_int, to_num
 
 bp = Blueprint("sales", __name__, url_prefix="/penjualan")
 
 STATUS = ["Belum dibayar", "Lunas", "Dibatalkan"]
 METODE = ["Tunai", "Transfer", "QRIS", "Lainnya"]
-SETTING_KEYS = {
-    "nama_usaha": "Nama usaha", "alamat": "Alamat", "telepon": "Telepon",
-    "email": "Email", "rekening": "Rekening pembayaran",
-    "kota": "Kota (untuk tanda tangan)", "penandatangan": "Nama penandatangan",
-    "jabatan_penandatangan": "Jabatan penandatangan",
-    "kode_surat": "Kode nomor surat keluar (contoh: SK)",
-}
 PREFIX = {"invoices": "INV", "delivery_notes": "SJ", "receipts": "KW"}
 SUB = "COALESCE((SELECT SUM(ROUND(qty*harga)) FROM invoice_items WHERE invoice_id = i.id), 0)"
 
@@ -66,62 +57,6 @@ def breakdown(sub, diskon, ppn):
     dasar = max(sub - diskon, 0)
     pajak = rnd(dasar * ppn / 100)
     return {"subtotal": sub, "diskon": diskon, "pajak": pajak, "total": dasar + pajak}
-
-
-DEFAULT_WARNA = "#0f6e6e"
-
-
-def _rgb(h):
-    return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-
-
-def _lum(h):
-    def lin(c):
-        c /= 255
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (lin(c) for c in _rgb(h))
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def _contrast(a, b):
-    hi, lo = sorted((_lum(a), _lum(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
-
-
-def _mix(a, b, t):
-    return "#" + "".join(f"{round(x * (1 - t) + y * t):02x}" for x, y in zip(_rgb(a), _rgb(b)))
-
-
-def _readable(h, bg, toward):
-    """Gelapkan atau terangkan warna sampai kontrasnya terhadap bg minimal 4,5."""
-    for i in range(11):
-        c = _mix(h, toward, i / 10)
-        if _contrast(c, bg) >= 4.5:
-            return c
-    return toward
-
-
-def _on_color(h):
-    return "#ffffff" if _contrast(h, "#ffffff") >= _contrast(h, "#000000") else "#000000"
-
-
-def get_settings():
-    s = {k: "" for k in SETTING_KEYS}
-    s["nama_usaha"] = "Nama Usaha Anda"
-    s["warna"] = DEFAULT_WARNA
-    for r in get_db().execute("SELECT key, value FROM settings"):
-        s[r["key"]] = r["value"]
-    if not re.fullmatch(r"#[0-9a-fA-F]{6}", s["warna"] or ""):
-        s["warna"] = DEFAULT_WARNA
-    w = s["warna"].lower()
-    s["warna"] = w
-    s["warna_teks"] = _on_color(w)
-    s["aksen_gelap"] = _readable(w, "#ffffff", "#000000")
-    s["aksen_terang"] = _readable(w, "#18222c", "#ffffff")
-    s["teks_terang"] = _on_color(s["aksen_terang"])
-    if s.get("logo") and s.get("logo_processed") != LOGO_PROCESS_VERSION:
-        migrate_saved_logo(s)
-    return s
 
 
 def fields(form, *names):
@@ -410,7 +345,8 @@ def invoice_print(pid):
     items = load_items("invoice_items", "invoice_id", pid)
     tot = breakdown(sum(i["jumlah"] for i in items), row["diskon"], row["ppn"])
     return render_template("sales/print_invoice.html", d=row, items=items, tot=tot,
-                           s=get_settings(), terbilang=terbilang(tot["total"]))
+                           s=get_settings(), terbilang=terbilang(tot["total"]),
+                           layout=layout_for("sales"))
 
 
 # ---------- surat jalan ----------
@@ -482,7 +418,8 @@ def delivery_print(pid):
         "SELECT d.*, i.nomor AS inv_nomor FROM delivery_notes d "
         "LEFT JOIN invoices i ON i.id = d.invoice_id WHERE d.id = ?", [pid]).fetchone() or abort(404)
     return render_template("sales/print_delivery.html", d=row,
-                           items=load_items("delivery_items", "note_id", pid), s=get_settings())
+                           items=load_items("delivery_items", "note_id", pid), s=get_settings(),
+                           layout=layout_for("sales"))
 
 
 # ---------- kwitansi ----------
@@ -585,107 +522,4 @@ def receipt_print(pid):
     data = dict(row)
     data["untuk"] = receipt_description(data["invoice_id"], data["untuk"])
     return render_template("sales/print_receipt.html", d=data, s=get_settings(),
-                           terbilang=terbilang(row["jumlah"]))
-
-
-# ---------- pengaturan ----------
-
-LOGO_TYPES = {"image/png", "image/jpeg", "image/webp"}
-LOGO_MAX = 2 * 1024 * 1024
-LOGO_MAX_PIXELS = 20_000_000
-LOGO_MAX_SIDE = 1600
-LOGO_PROCESS_VERSION = "1"
-
-
-def process_logo(raw, mimetype):
-    expected_format = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}[mimetype]
-    with Image.open(BytesIO(raw)) as source:
-        if source.format != expected_format:
-            raise ValueError("format gambar tidak cocok dengan tipe file.")
-        if source.width * source.height > LOGO_MAX_PIXELS:
-            raise ValueError("dimensi gambar terlalu besar (maksimal 20 megapiksel).")
-        image = ImageOps.exif_transpose(source).convert("RGBA")
-
-    red, green, blue = image.convert("RGB").split()
-    darkest = ImageChops.darker(ImageChops.darker(red, green), blue)
-    brightest = ImageChops.lighter(ImageChops.lighter(red, green), blue)
-    light = darkest.point(lambda value: 255 if value >= 215 else 0)
-    neutral = ImageChops.subtract(brightest, darkest).point(lambda value: 255 if value <= 45 else 0)
-    background = ImageChops.multiply(light, neutral)
-
-    connected = ImageOps.expand(background, border=1, fill=255)
-    ImageDraw.floodfill(connected, (0, 0), 128)
-    connected = connected.crop((1, 1, image.width + 1, image.height + 1))
-    keep = connected.point(lambda value: 0 if value == 128 else 255)
-    image.putalpha(ImageChops.multiply(image.getchannel("A"), keep))
-
-    bounds = image.getchannel("A").point(lambda value: 255 if value > 8 else 0).getbbox()
-    if bounds:
-        padding = max(2, round(max(image.size) * .02))
-        left, top, right, bottom = bounds
-        image = image.crop((max(0, left - padding), max(0, top - padding),
-                            min(image.width, right + padding), min(image.height, bottom + padding)))
-
-    image.thumbnail((LOGO_MAX_SIDE, LOGO_MAX_SIDE), Image.Resampling.LANCZOS)
-    output = BytesIO()
-    image.save(output, format="PNG", optimize=True)
-    return output.getvalue()
-
-
-def migrate_saved_logo(settings):
-    try:
-        header, encoded = settings["logo"].split(",", 1)
-        mimetype = header[5:].split(";", 1)[0]
-        if not header.startswith("data:") or mimetype not in LOGO_TYPES:
-            raise ValueError("format logo tidak didukung.")
-        raw = base64.b64decode(encoded, validate=True)
-        processed = process_logo(raw, mimetype)
-    except (ValueError, UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        current_app.logger.warning("Logo lama tidak dapat diproses otomatis: %s", exc)
-        save_setting("logo_processed", "failed")
-        get_db().commit()
-        settings["logo_processed"] = "failed"
-        return
-    settings["logo"] = "data:image/png;base64," + base64.b64encode(processed).decode()
-    settings["logo_processed"] = LOGO_PROCESS_VERSION
-    save_setting("logo", settings["logo"])
-    save_setting("logo_processed", LOGO_PROCESS_VERSION)
-    get_db().commit()
-
-
-def save_setting(key, value):
-    get_db().execute("INSERT INTO settings (key, value) VALUES (?, ?) "
-                     "ON CONFLICT(key) DO UPDATE SET value = excluded.value", [key, value])
-
-
-@bp.route("/pengaturan", methods=["GET", "POST"])
-def settings():
-    if request.method == "POST":
-        f = request.form
-        for k in SETTING_KEYS:
-            save_setting(k, f.get(k, "").strip())
-        if re.fullmatch(r"#[0-9a-fA-F]{6}", f.get("warna", "")):
-            save_setting("warna", f["warna"])
-        logo = request.files.get("logo")
-        error = None
-        if f.get("hapus_logo"):
-            get_db().execute("DELETE FROM settings WHERE key = 'logo'")
-            get_db().execute("DELETE FROM settings WHERE key = 'logo_processed'")
-        elif logo and logo.filename:
-            raw = logo.read(LOGO_MAX + 1)
-            if logo.mimetype not in LOGO_TYPES or len(raw) > LOGO_MAX:
-                error = "Logo tidak disimpan: gunakan PNG, JPG, atau WebP maksimal 2 MB."
-            else:
-                try:
-                    processed = process_logo(raw, logo.mimetype)
-                except ValueError as exc:
-                    error = f"Logo tidak disimpan: {exc}"
-                except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-                    error = "Logo tidak disimpan: file gambar tidak valid atau dimensinya terlalu besar."
-                else:
-                    save_setting("logo", "data:image/png;base64," + base64.b64encode(processed).decode())
-                    save_setting("logo_processed", LOGO_PROCESS_VERSION)
-        get_db().commit()
-        flash(error or "Pengaturan disimpan.")
-        return redirect(url_for("sales.settings"))
-    return render_template("sales/settings.html", tab="settings", s=get_settings(), labels=SETTING_KEYS)
+                           terbilang=terbilang(row["jumlah"]), layout=layout_for("sales"))

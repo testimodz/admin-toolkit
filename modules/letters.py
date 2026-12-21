@@ -9,7 +9,9 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
 from werkzeug.utils import secure_filename
 
 from db import get_db
-from modules.sales import ensure_person, fill_alamat, get_settings, people_names, save_setting
+from modules.document_layouts import layout_for
+from modules.sales import ensure_person, fill_alamat, people_names
+from modules.settings import get_settings, save_setting
 
 bp = Blueprint("letters", __name__, url_prefix="/surat")
 
@@ -199,7 +201,8 @@ def out_delete(pid):
 def out_print(pid):
     row = get_db().execute("SELECT * FROM letters_out WHERE id = ?", [pid]).fetchone() or abort(404)
     tembusan = [t.strip() for t in (row["tembusan"] or "").splitlines() if t.strip()]
-    return render_template("letters/print_letter.html", d=row, s=get_settings(), tembusan=tembusan)
+    return render_template("letters/print_letter.html", d=row, s=get_settings(), tembusan=tembusan,
+                           layout=layout_for("letters"), show_doc_heading=False, letterhead_left=True)
 
 
 # ---------- surat masuk ----------
@@ -262,7 +265,8 @@ def in_form(pid=None):
 @bp.route("/masuk/<int:pid>/disposisi")
 def in_dispo(pid):
     row = get_db().execute("SELECT * FROM letters_in WHERE id = ?", [pid]).fetchone() or abort(404)
-    return render_template("letters/print_disposisi.html", d=row, s=get_settings())
+    return render_template("letters/print_disposisi.html", d=row, s=get_settings(),
+                           layout=layout_for("letters"))
 
 
 @bp.post("/masuk/<int:pid>/status")

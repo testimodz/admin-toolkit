@@ -20,7 +20,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
                    request, send_from_directory, url_for)
 
 from db import get_db
-from modules.sales import save_setting
+from modules.settings import save_setting
 from util import tgl
 
 bp = Blueprint("server", __name__, url_prefix="/server")

@@ -15,24 +15,59 @@ body { margin: 0; background: #dfe3e7; color: var(--ink); font: 10.5pt/1.5 "Sego
 .bar button.primary { background: #fff; color: #14202b; border-color: #fff; font-weight: 600; }
 
 .sheet { --tint: #eef3f3; background: #fff; width: 210mm; min-height: 297mm; margin: 1.25rem auto;
-         padding: 16mm; box-shadow: 0 2px 14px rgba(0, 0, 0, .18); }
+         padding: 16mm; box-shadow: 0 2px 14px rgba(0, 0, 0, .18); overflow-x: clip; }
 @supports (background: color-mix(in srgb, red 10%, white)) {
   .sheet { --tint: color-mix(in srgb, var(--accent) 9%, #fff); }
 }
 
-/* kop */
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12mm;
-        padding-bottom: 6mm; border-bottom: 2.5pt solid var(--accent); margin-bottom: 7mm; }
-.brand { display: flex; gap: 4mm; align-items: center; min-width: 0; }
-.logo { max-height: 16mm; max-width: 34mm; object-fit: contain; }
-.biz { font-size: 15pt; font-weight: 700; line-height: 1.2; }
-.addr { color: var(--muted); font-size: 9.5pt; white-space: pre-line; }
-.doc { text-align: right; flex-shrink: 0; }
-.doc-title { font-size: 26pt; font-weight: 300; color: var(--accent); line-height: 1; letter-spacing: -.01em; }
-.doc-no { margin-top: 2mm; font-weight: 600; }
+/* kop dan judul dokumen */
+.document-header { margin-bottom: 7mm; }
+.head { display: flex; justify-content: center; text-align: center;
+        padding-bottom: 5mm; border-bottom: 3pt double var(--accent); margin-bottom: 5mm; }
+.brand { display: flex; flex-direction: column; align-items: center; gap: 2mm; min-width: 0; }
+.brand-info { display: grid; gap: .6mm; }
+.brand-contacts { display: grid; gap: .6mm; }
+.logo { max-height: 22mm; max-width: 34mm; object-fit: contain; }
+.biz { font-size: 17pt; font-weight: 700; line-height: 1.2; letter-spacing: .02em; }
+.addr { color: var(--muted); font-size: 9pt; white-space: pre-line; line-height: 1.3; }
+.doc-heading { text-align: center; margin: 0 0 7mm; }
+.doc { text-align: center; }
+.doc-title { font-size: 16pt; font-weight: 700; color: var(--ink); line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; }
+.doc-no { margin-top: 1mm; font-size: 10pt; font-weight: 600; }
 .chip { display: inline-block; margin-top: 2mm; padding: 0 2.5mm; border-radius: 2px; background: var(--accent);
         color: var(--on-accent); font-size: 9pt; font-weight: 600; }
 .chip.void { background: none; color: var(--danger); border: 1pt solid var(--danger); }
+.document-header.formal { margin-bottom: 5mm; }
+.document-header.formal .head { padding-bottom: 4mm; border-bottom-width: 2pt; margin-bottom: 0; }
+.document-header.formal .brand { flex-direction: row; align-items: center; gap: 5mm; }
+.document-header.formal .brand-info { text-align: left; gap: 1mm; }
+.document-header.formal .brand-contacts { display: grid; justify-items: start; gap: .6mm; }
+.document-header.formal .logo { max-height: 18mm; max-width: 30mm; }
+.document-header.formal .biz { font-size: 16pt; text-transform: uppercase; }
+.document-header.formal .addr { font-size: 8.5pt; }
+.document-header.formal .doc-heading { margin: 3mm 0 4mm; }
+.document-header.formal .doc-title { font-size: 14pt; color: var(--accent); letter-spacing: .12em; }
+.document-header.formal .doc-no { margin-top: .5mm; font-size: 9pt; color: var(--muted); }
+.document-header.formal + .parties { margin-bottom: 5mm; }
+.document-header.letterhead-left .head { justify-content: flex-start; text-align: left; }
+.document-header.letterhead-left .brand-info { text-align: left; }
+.uploaded-letterhead { display: flex; justify-content: center; width: calc(100% + 32mm); margin: -8mm 0 5mm -16mm; }
+.uploaded-letterhead img { display: block; flex: none; width: var(--letterhead-width, 100%);
+                           height: auto; max-height: var(--letterhead-max-height, 35mm); object-fit: contain; }
+.document-header.minimalis { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+                              gap: 12mm; padding-bottom: 6mm; border-bottom: 2.5pt solid var(--accent); }
+.document-header.minimalis .head { justify-content: flex-start; align-items: flex-start; text-align: left;
+                                    padding: 0; border: 0; margin: 0; }
+.document-header.minimalis .brand { flex-direction: row; align-items: center; gap: 4mm; }
+.document-header.minimalis .brand-info { text-align: left; }
+.document-header.minimalis .logo { max-height: 16mm; max-width: 34mm; }
+.document-header.minimalis .biz { font-size: 15pt; letter-spacing: normal; }
+.document-header.minimalis .addr { font-size: 9.5pt; }
+.document-header.minimalis .doc-heading { align-self: start; text-align: right; margin: 0; }
+.document-header.minimalis .doc { text-align: right; }
+.document-header.minimalis .doc-title { font-size: 26pt; font-weight: 300; color: var(--accent);
+                                         line-height: 1; letter-spacing: -.01em; text-transform: none; }
+.document-header.minimalis .doc-no { margin-top: 2mm; }
 
 /* pihak & rincian */
 .parties { display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm; margin-bottom: 7mm; }
@@ -92,7 +127,8 @@ table.sum tr.grand td { background: var(--accent); color: var(--on-accent); font
 @media print {
   body { background: #fff; }
   .bar { display: none; }
-  .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; overflow-x: visible; }
+  .uploaded-letterhead { width: calc(100% + 30mm); margin-top: -8mm; margin-left: -15mm; }
   @page { size: A4; margin: 15mm; }
 }
 

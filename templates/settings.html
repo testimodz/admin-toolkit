@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan{% endblock %}
+{% block content %}
+<h1>Pengaturan</h1>
+<nav class="tabs" aria-label="Pengaturan">
+  <a href="{{ url_for('settings.index', tab='usaha') }}" {% if tab == 'usaha' %}class="on" aria-current="page"{% endif %}>Data usaha</a>
+  <a href="{{ url_for('settings.index', tab='tampilan') }}" {% if tab == 'tampilan' %}class="on" aria-current="page"{% endif %}>Tampilan dokumen</a>
+</nav>
+
+{% if tab == 'usaha' %}
+<form method="post" class="form">
+  <input type="hidden" name="tab" value="usaha">
+  {% for key, label in labels.items() %}
+  <label>{{ label }}
+    {% if key in ('alamat', 'rekening') %}<textarea name="{{ key }}" rows="2">{{ settings[key] }}</textarea>
+    {% else %}<input name="{{ key }}" value="{{ settings[key] }}">{% endif %}
+  </label>
+  {% endfor %}
+  <div class="actions"><button class="btn">Simpan</button></div>
+</form>
+{% else %}
+<form method="post" class="form wide" enctype="multipart/form-data">
+  <input type="hidden" name="tab" value="tampilan">
+  <p class="muted">Pilih satu layout untuk semua dokumen di setiap modul.</p>
+  <div class="two">
+    {% for key, label, description in layout_modules %}
+    <label>{{ label }}
+      <select name="layout_{{ key }}">
+        {% for value, title in layout_options %}
+        <option value="{{ value }}" {{ 'selected' if layouts[key] == value }}>{{ title }}</option>
+        {% endfor %}
+      </select>
+      <span class="hint">{{ description }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  <label>Warna dokumen <input type="color" name="warna" value="{{ settings.warna }}"></label>
+  <label>Logo <span class="hint">PNG, JPG, atau WebP, maksimal 2 MB. Background terang polos di tepi akan dihapus otomatis.</span>
+    {% if settings.logo %}<img class="logo-preview" src="{{ settings.logo }}" alt="Logo saat ini">{% endif %}
+    <input type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+  </label>
+  {% if settings.logo %}<label class="check"><input type="checkbox" name="hapus_logo"> Hapus logo</label>{% endif %}
+  <label>Kop surat hasil upload <span class="hint">Opsional. PNG, JPG, atau WebP maksimal 2 MB. Jika diunggah, kop ini dipakai untuk semua dokumen ber-layout Formal; jika tidak, setiap modul memakai kop manual.</span>
+    {% if settings.kop_surat %}<div class="letterhead-preview-frame"><img class="letterhead-preview" src="{{ settings.kop_surat }}" alt="Pratinjau kop surat"></div>{% endif %}
+    <input type="file" name="kop_surat" accept="image/png,image/jpeg,image/webp">
+  </label>
+  <label>Ukuran kop: <output id="kop-zoom-value" for="kop_zoom">{{ settings.kop_zoom }}%</output>
+    <span class="hint">Geser untuk memperbesar atau memperkecil kop. Rentang 50%–150%; pratinjau mengikuti ukuran yang dipilih.</span>
+    <input class="letterhead-zoom" id="kop-zoom" type="range" name="kop_zoom" min="50" max="150" step="5" value="{{ settings.kop_zoom }}">
+  </label>
+  {% if settings.kop_surat %}<label class="check"><input type="checkbox" name="hapus_kop_surat"> Hapus kop upload dan gunakan kop manual</label>{% endif %}
+  <div class="actions"><button class="btn">Simpan</button></div>
+</form>
+{% endif %}
+{% if tab == 'tampilan' %}
+<script>
+  const kopZoom = document.getElementById("kop-zoom");
+  const kopZoomValue = document.getElementById("kop-zoom-value");
+  const kopPreview = document.querySelector(".letterhead-preview");
+  kopZoom.addEventListener("input", () => {
+    const zoom = Number(kopZoom.value);
+    kopZoomValue.value = `${zoom}%`;
+    if (kopPreview) {
+      kopPreview.style.width = `${zoom}%`;
+      kopPreview.style.maxHeight = `${132 * zoom / 100}px`;
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
