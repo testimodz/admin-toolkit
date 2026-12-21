@@ -51,9 +51,12 @@ body { margin: 0; background: #dfe3e7; color: var(--ink); font: 10.5pt/1.5 "Sego
 .document-header.formal + .parties { margin-bottom: 5mm; }
 .document-header.letterhead-left .head { justify-content: flex-start; text-align: left; }
 .document-header.letterhead-left .brand-info { text-align: left; }
-.uploaded-letterhead { display: flex; justify-content: center; width: calc(100% + 32mm); margin: -8mm 0 5mm -16mm; }
+.uploaded-letterhead { display: flex; flex-direction: column; align-items: center;
+                       width: calc(100% + 32mm); margin: -8mm 0 5mm -16mm; }
 .uploaded-letterhead img { display: block; flex: none; width: var(--letterhead-width, 100%);
                            height: auto; max-height: var(--letterhead-max-height, 35mm); object-fit: contain; }
+.uploaded-letterhead::after { content: ""; flex: none; width: calc(100% - 32mm);
+                              margin-top: 2mm; border-bottom: 2pt double #000; }
 .document-header.minimalis { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
                               gap: 12mm; padding-bottom: 6mm; border-bottom: 2.5pt solid var(--accent); }
 .document-header.minimalis .head { justify-content: flex-start; align-items: flex-start; text-align: left;
@@ -129,6 +132,7 @@ table.sum tr.grand td { background: var(--accent); color: var(--on-accent); font
   .bar { display: none; }
   .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; overflow-x: visible; }
   .uploaded-letterhead { width: calc(100% + 30mm); margin-top: -8mm; margin-left: -15mm; }
+  .uploaded-letterhead::after { width: calc(100% - 30mm); }
   @page { size: A4; margin: 15mm; }
 }
 
