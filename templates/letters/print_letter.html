@@ -23,8 +23,8 @@
     <span class="pre">{{ 'Yth. ' if tujuan_first[:4]|lower != 'yth.' else '' }}{{ d.tujuan }}</span>
     {% set alamat_tujuan = (d.alamat_tujuan or '')|trim %}
     {% if alamat_tujuan %}
-    <span class="pre">{{ alamat_tujuan if alamat_tujuan[:3]|lower == 'di ' else 'di ' ~ alamat_tujuan }}</span>
-    {% elif not (tujuan_lines and (tujuan_lines[-1]|trim|lower)[:3] == 'di ') %}
+    <span class="pre">{{ alamat_tujuan }}</span>
+    {% else %}
     <span class="pre">di Tempat</span>
     {% endif %}
   </div>

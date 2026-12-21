@@ -36,7 +36,7 @@
     <textarea name="tujuan" rows="3" placeholder="Yth. Bupati Bogor&#10;Bapak Iwan Setiawan" required>{{ data.tujuan or '' }}</textarea>
     {% if errors.tujuan %}<span class="err">{{ errors.tujuan }}</span>{% endif %}
   </label>
-  <label>Alamat tujuan <span class="hint">Isi nama kota atau alamatnya; kata "di" ditambahkan otomatis. Jika kosong dan belum dicantumkan pada blok penerima, surat mencetak "di Tempat".</span>
+  <label>Alamat tujuan <span class="hint">Alamat dicetak sesuai isi. Jika kosong, surat otomatis mencetak "di Tempat".</span>
     <textarea name="alamat_tujuan" rows="2">{{ data.alamat_tujuan or '' }}</textarea>
   </label>
   <label>Isi surat <span class="hint">Salam pembuka "Dengan hormat," ditambahkan otomatis. Ganti teks dalam [kurung siku] sebelum mencetak.</span>
