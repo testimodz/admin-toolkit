@@ -32,13 +32,11 @@
     <input name="perihal" value="{{ data.perihal or '' }}" required>
     {% if errors.perihal %}<span class="err">{{ errors.perihal }}</span>{% endif %}
   </label>
-  <label>Ditujukan kepada
-    <input name="tujuan" list="people" value="{{ data.tujuan or '' }}" required autocomplete="off">
-    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
+  <label>Ditujukan kepada <span class="hint">Tulis jabatan dan nama pada baris terpisah, misalnya: Yth. Bupati Bogor lalu Bapak Iwan Setiawan.</span>
+    <textarea name="tujuan" rows="3" placeholder="Yth. Bupati Bogor&#10;Bapak Iwan Setiawan" required>{{ data.tujuan or '' }}</textarea>
     {% if errors.tujuan %}<span class="err">{{ errors.tujuan }}</span>{% endif %}
   </label>
-  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data Kontak. Simpan sekalian.</label>
-  <label>Alamat tujuan <span class="hint">Alamat dapat diisi manual atau terisi dari Data Kontak. Jika kosong, surat mencetak "di Tempat"; kata "di" ditambahkan otomatis saat alamat diisi.</span>
+  <label>Alamat tujuan <span class="hint">Isi nama kota atau alamatnya; kata "di" ditambahkan otomatis. Jika kosong dan belum dicantumkan pada blok penerima, surat mencetak "di Tempat".</span>
     <textarea name="alamat_tujuan" rows="2">{{ data.alamat_tujuan or '' }}</textarea>
   </label>
   <label>Isi surat <span class="hint">Salam pembuka "Dengan hormat," ditambahkan otomatis. Ganti teks dalam [kurung siku] sebelum mencetak.</span>
@@ -57,5 +55,4 @@
     <a class="btn ghost" href="{{ url_for('letters.out_list') }}">Batal</a>
   </div>
 </form>
-<script src="{{ url_for('static', filename='people.js') }}"></script>
 {% endblock %}

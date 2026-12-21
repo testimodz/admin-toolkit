@@ -163,6 +163,7 @@ def out_form(pid=None):
             data.update(perihal=tpl["perihal"], isi=tpl["isi"])
     if request.method == "POST":
         data.update(fields(request.form, *OUT_COLS))
+        data["tujuan"] = data["tujuan"].replace("\r\n", "\n").replace("\r", "\n")
         data["sifat"] = data["sifat"] if data["sifat"] in SIFAT else SIFAT[0]
         errors = {k: "Wajib diisi." for k in ("nomor", "tanggal", "perihal", "tujuan", "isi") if not data[k]}
         if not errors:
@@ -173,8 +174,6 @@ def out_form(pid=None):
                 else:
                     db.execute(f"INSERT INTO letters_out ({', '.join(OUT_COLS)}) VALUES ({', '.join('?' * len(OUT_COLS))})",
                                [data[c] for c in OUT_COLS])
-                if request.form.get("simpan_orang"):
-                    ensure_person(data["tujuan"], data["alamat_tujuan"], "Lainnya")
                 db.commit()
             except sqlite3.IntegrityError:
                 db.rollback()
@@ -185,7 +184,7 @@ def out_form(pid=None):
                 return redirect(url_for("letters.out_list"))
     templates = db.execute("SELECT id, nama FROM letter_templates ORDER BY nama").fetchall()
     return render_template("letters/out_form.html", tab="out", data=data, errors=errors, editing=editing,
-                           sifat_list=SIFAT, templates=templates, people=people_names())
+                           sifat_list=SIFAT, templates=templates)
 
 
 @bp.post("/keluar/<int:pid>/hapus")
