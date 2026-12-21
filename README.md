@@ -109,4 +109,4 @@ Jangan hapus folder `data/` jika ingin mempertahankan data. Untuk memindahkan in
 
 ## Keamanan
 
-Aplikasi belum memiliki login dan hanya ditujukan untuk penggunaan lokal. Jalankan di `127.0.0.1`; jangan ubah agar terbuka ke jaringan publik.
+Aplikasi belum memiliki login dan hanya ditujukan untuk penggunaan lokal. Secara default, aplikasi hanya menerima koneksi di `127.0.0.1` dari komputer yang sama. Jangan ubah host ke `0.0.0.0` atau membuka port aplikasi ke jaringan publik tanpa menambahkan autentikasi dan perlindungan yang memadai.
