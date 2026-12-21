@@ -12,7 +12,7 @@
   <a class="skip" href="#main">Langsung ke isi halaman</a>
   {% set ep = request.endpoint or '' %}
   <div class="app">
-    <aside class="side">
+    <aside class="side" id="app-sidebar">
       <a class="brand" href="{{ url_for('home') }}">
         {% if brand.logo %}<img class="brand-logo" src="{{ brand.logo }}" alt="">{% endif %}
         <span>{{ brand.nama_usaha }}</span>
@@ -30,6 +30,17 @@
       </nav>
       <a class="foot {{ 'on' if ep == 'settings.index' }}" href="{{ url_for('settings.index') }}">{{ ic.icon('settings') }}Pengaturan</a>
     </aside>
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button"
+            aria-label="Sembunyikan menu" title="Sembunyikan menu"
+            aria-controls="app-sidebar" aria-expanded="true">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M9 4v16"/>
+        <path class="collapse-icon" d="m16 9-3 3 3 3"/>
+        <path class="expand-icon" d="m12 9 3 3-3 3"/>
+      </svg>
+    </button>
     <main id="main">
       {% with msgs = get_flashed_messages() %}
         {% for msg in msgs %}<p class="flash" role="status">{{ msg }}</p>{% endfor %}
@@ -37,5 +48,24 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  <script>
+    const appLayout = document.querySelector(".app");
+    const sidebarToggle = document.getElementById("sidebar-toggle");
+    const sidebarStorageKey = "admin-toolkit-sidebar-hidden";
+    const setSidebarHidden = (hidden) => {
+      appLayout.classList.toggle("sidebar-hidden", hidden);
+      sidebarToggle.setAttribute("aria-expanded", String(!hidden));
+      const label = hidden ? "Tampilkan menu" : "Sembunyikan menu";
+      sidebarToggle.setAttribute("aria-label", label);
+      sidebarToggle.title = label;
+    };
+
+    setSidebarHidden(localStorage.getItem(sidebarStorageKey) === "true");
+    sidebarToggle.addEventListener("click", () => {
+      const hidden = !appLayout.classList.contains("sidebar-hidden");
+      setSidebarHidden(hidden);
+      localStorage.setItem(sidebarStorageKey, String(hidden));
+    });
+  </script>
 </body>
 </html>
