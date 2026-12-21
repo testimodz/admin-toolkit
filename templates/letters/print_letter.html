@@ -4,8 +4,9 @@
 {% block title_bar %}Surat {{ d.nomor }}{% endblock %}
 {% block body %}
 {% set owner_name = s.penandatangan or s.nama_usaha %}
-{% set signer = d.penandatangan or owner_name %}
-{% set role = d.jabatan or (s.jabatan_penandatangan if signer == owner_name else '') %}
+{% set owner_signature_enabled = s.ttd or s.stempel %}
+{% set signer = owner_name if owner_signature_enabled else (d.penandatangan or owner_name) %}
+{% set role = s.jabatan_penandatangan if owner_signature_enabled else (d.jabatan or s.jabatan_penandatangan) %}
 <div class="letter">
   <p class="l-date">{{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}</p>
 
