@@ -49,7 +49,7 @@
     <input class="letterhead-zoom" id="kop-zoom" type="range" name="kop_zoom" min="50" max="150" step="5" value="{{ settings.kop_zoom }}">
   </label>
   {% if settings.kop_surat %}<label class="check"><input type="checkbox" name="hapus_kop_surat"> Hapus kop upload dan gunakan kop manual</label>{% endif %}
-  <label>Tanda tangan pemilik <span class="hint">Opsional. PNG transparan disarankan; PNG, JPG, atau WebP maksimal 2 MB. Dipakai pada PDF invoice, kwitansi, surat jalan, dan laporan kas.</span>
+  <label>Tanda tangan pemilik <span class="hint">Opsional. PNG transparan disarankan; PNG, JPG, atau WebP maksimal 2 MB. Dipakai pada PDF invoice, kwitansi, surat jalan, laporan kas, serta surat keluar/undangan jika penandatangannya pemilik.</span>
     {% if settings.ttd %}<div class="letterhead-preview-frame"><img class="asset-preview signature-preview" style="width: {{ 180 * settings.ttd_zoom / 100 }}px; max-height: {{ 132 * settings.ttd_zoom / 100 }}px" src="{{ settings.ttd }}" alt="Pratinjau tanda tangan"></div>{% endif %}
     <input type="file" name="ttd" accept="image/png,image/jpeg,image/webp">
   </label>

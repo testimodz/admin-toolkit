@@ -1,7 +1,11 @@
 {% extends "print_base.html" %}
+{% from "_owner_signature.html" import owner_signature_images %}
 {% block title %}Surat {{ d.nomor }}{% endblock %}
 {% block title_bar %}Surat {{ d.nomor }}{% endblock %}
 {% block body %}
+{% set owner_name = s.penandatangan or s.nama_usaha %}
+{% set signer = d.penandatangan or owner_name %}
+{% set role = d.jabatan or (s.jabatan_penandatangan if signer == owner_name else '') %}
 <div class="letter">
   <p class="l-date">{{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}</p>
 
@@ -26,10 +30,13 @@
   <div class="l-body">{{ d.isi }}</div>
 
   <div class="l-sign">
-    <p>Hormat kami,</p>
-    <div class="space"></div>
-    <strong class="name">{{ d.penandatangan or s.penandatangan or s.nama_usaha }}</strong>
-    {% if d.jabatan %}<div>{{ d.jabatan }}</div>{% endif %}
+    <p class="l-owner-greeting">Hormat kami,</p>
+    <div class="l-owner-signature-area">
+      <strong class="l-owner-name">{{ signer }}</strong>
+      <div class="l-owner-signature-line"></div>
+      {% if signer == owner_name %}<div class="l-owner-signature-images">{{ owner_signature_images(s) }}</div>{% endif %}
+    </div>
+    {% if role %}<div class="l-owner-role">{{ role }}</div>{% endif %}
   </div>
 
   {% if tembusan %}

@@ -165,8 +165,18 @@ table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: none; c
 .pre { white-space: pre-line; }
 .l-body { white-space: pre-line; text-align: justify; margin-bottom: 8mm; }
 .l-sign { width: 70mm; margin-left: auto; text-align: center; break-inside: avoid; }
-.l-sign .space { height: 24mm; }
-.l-sign .name { text-decoration: underline; }
+.l-sign .l-owner-greeting, .l-sign .l-owner-role { width: 46mm; margin-left: 24mm; text-align: center; }
+.l-sign .l-owner-signature-area { position: relative; width: 70mm; height: 22mm; }
+.l-sign .l-owner-name { position: absolute; z-index: 1; right: 0; bottom: 1mm; width: 46mm;
+                        text-align: center; }
+.l-sign .l-owner-signature-line { position: absolute; z-index: 1; right: 0; bottom: 0; width: 46mm;
+                                  height: 1mm; border-bottom: .75pt solid var(--ink); }
+.l-sign .l-owner-signature-images { position: absolute; z-index: 2; top: 0; right: 0; bottom: 0; left: 0; }
+.l-sign .l-owner-signature-images .owner-stamp { position: absolute; z-index: 1; left: 0; bottom: 0;
+                                               object-fit: contain; }
+.l-sign .l-owner-signature-images .owner-signature-image { position: absolute; z-index: 2; right: 0; bottom: 0;
+                                                         object-fit: contain; }
+.l-sign .l-owner-role { position: relative; z-index: 3; margin-top: 1mm; }
 .l-cc { margin-top: 10mm; font-size: 11pt; break-inside: avoid; }
 .l-cc ol { margin: 1mm 0 0; padding-left: 6mm; }
 
