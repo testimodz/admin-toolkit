@@ -1,0 +1,11 @@
+{% macro owner_signature(settings, date_text='', role='') -%}
+<div class="owner-signature">
+  {% if date_text %}<div class="owner-signature-date">{{ settings.kota }}{% if settings.kota %}, {% endif %}{{ date_text }}</div>{% endif %}
+  <div class="space owner-signature-space">
+    {% if settings.stempel %}<img class="owner-stamp" src="{{ settings.stempel }}" style="width: {{ 30 * settings.stempel_zoom / 100 }}mm; max-height: {{ 30 * settings.stempel_zoom / 100 }}mm" alt="">{% endif %}
+    {% if settings.ttd %}<img class="owner-signature-image" src="{{ settings.ttd }}" style="width: {{ 46 * settings.ttd_zoom / 100 }}mm; max-height: {{ 22 * settings.ttd_zoom / 100 }}mm" alt="">{% endif %}
+  </div>
+  <strong class="owner-signature-name">{{ settings.penandatangan or settings.nama_usaha }}</strong>
+  {% if role %}<div class="owner-signature-role">{{ role }}</div>{% endif %}
+</div>
+{%- endmacro %}

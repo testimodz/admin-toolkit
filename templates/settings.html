@@ -49,22 +49,45 @@
     <input class="letterhead-zoom" id="kop-zoom" type="range" name="kop_zoom" min="50" max="150" step="5" value="{{ settings.kop_zoom }}">
   </label>
   {% if settings.kop_surat %}<label class="check"><input type="checkbox" name="hapus_kop_surat"> Hapus kop upload dan gunakan kop manual</label>{% endif %}
+  <label>Tanda tangan pemilik <span class="hint">Opsional. PNG transparan disarankan; PNG, JPG, atau WebP maksimal 2 MB. Dipakai pada PDF invoice, kwitansi, surat jalan, dan laporan kas.</span>
+    {% if settings.ttd %}<div class="letterhead-preview-frame"><img class="asset-preview signature-preview" style="width: {{ 180 * settings.ttd_zoom / 100 }}px; max-height: {{ 132 * settings.ttd_zoom / 100 }}px" src="{{ settings.ttd }}" alt="Pratinjau tanda tangan"></div>{% endif %}
+    <input type="file" name="ttd" accept="image/png,image/jpeg,image/webp">
+  </label>
+  {% if settings.ttd %}<label class="check"><input type="checkbox" name="hapus_ttd"> Hapus tanda tangan pemilik</label>{% endif %}
+  <label>Ukuran tanda tangan: <output id="ttd-zoom-value" for="ttd_zoom">{{ settings.ttd_zoom }}%</output>
+    <span class="hint">Geser untuk memperbesar atau memperkecil tanda tangan. Rentang 50%–150%; pratinjau mengikuti ukuran yang dipilih.</span>
+    <input class="letterhead-zoom" id="ttd-zoom" type="range" name="ttd_zoom" min="50" max="150" step="5" value="{{ settings.ttd_zoom }}">
+  </label>
+  <label>Stempel pemilik <span class="hint">Opsional. PNG transparan disarankan; PNG, JPG, atau WebP maksimal 2 MB. Ditampilkan bersama tanda tangan pemilik pada dokumen cetak.</span>
+    {% if settings.stempel %}<div class="letterhead-preview-frame"><img class="asset-preview stamp-preview" style="width: {{ 120 * settings.stempel_zoom / 100 }}px; max-height: {{ 132 * settings.stempel_zoom / 100 }}px" src="{{ settings.stempel }}" alt="Pratinjau stempel"></div>{% endif %}
+    <input type="file" name="stempel" accept="image/png,image/jpeg,image/webp">
+  </label>
+  {% if settings.stempel %}<label class="check"><input type="checkbox" name="hapus_stempel"> Hapus stempel pemilik</label>{% endif %}
+  <label>Ukuran stempel: <output id="stempel-zoom-value" for="stempel_zoom">{{ settings.stempel_zoom }}%</output>
+    <span class="hint">Geser untuk memperbesar atau memperkecil stempel. Rentang 50%–150%; pratinjau mengikuti ukuran yang dipilih.</span>
+    <input class="letterhead-zoom" id="stempel-zoom" type="range" name="stempel_zoom" min="50" max="150" step="5" value="{{ settings.stempel_zoom }}">
+  </label>
   <div class="actions"><button class="btn">Simpan</button></div>
 </form>
 {% endif %}
 {% if tab == 'tampilan' %}
 <script>
-  const kopZoom = document.getElementById("kop-zoom");
-  const kopZoomValue = document.getElementById("kop-zoom-value");
-  const kopPreview = document.querySelector(".letterhead-preview");
-  kopZoom.addEventListener("input", () => {
-    const zoom = Number(kopZoom.value);
-    kopZoomValue.value = `${zoom}%`;
-    if (kopPreview) {
-      kopPreview.style.width = `${zoom}%`;
-      kopPreview.style.maxHeight = `${132 * zoom / 100}px`;
-    }
-  });
+  const bindZoom = (inputId, outputId, previewSelector, baseWidth, unit) => {
+    const input = document.getElementById(inputId);
+    const output = document.getElementById(outputId);
+    const preview = document.querySelector(previewSelector);
+    input.addEventListener("input", () => {
+      const zoom = Number(input.value);
+      output.value = `${zoom}%`;
+      if (preview) {
+        preview.style.width = `${baseWidth * zoom / 100}${unit}`;
+        preview.style.maxHeight = `${132 * zoom / 100}px`;
+      }
+    });
+  };
+  bindZoom("kop-zoom", "kop-zoom-value", ".letterhead-preview", 1, "%");
+  bindZoom("ttd-zoom", "ttd-zoom-value", ".signature-preview", 180, "px");
+  bindZoom("stempel-zoom", "stempel-zoom-value", ".stamp-preview", 120, "px");
 </script>
 {% endif %}
 {% endblock %}

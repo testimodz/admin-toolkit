@@ -26,8 +26,8 @@ LOGO_MAX_SIDE = 1600
 LOGO_PROCESS_VERSION = "1"
 LETTERHEAD_TYPES = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}
 LETTERHEAD_MAX = 2 * 1024 * 1024
-LETTERHEAD_ZOOM_MIN = 50
-LETTERHEAD_ZOOM_MAX = 150
+ZOOM_MIN = 50
+ZOOM_MAX = 150
 TABS = {"usaha", "tampilan"}
 
 
@@ -69,14 +69,19 @@ def get_settings():
     settings = {key: "" for key in SETTING_KEYS}
     settings["nama_usaha"] = "Nama Usaha Anda"
     settings["warna"] = DEFAULT_WARNA
+    settings["kop_zoom"] = 100
+    settings["ttd"] = ""
+    settings["ttd_zoom"] = 100
+    settings["stempel"] = ""
+    settings["stempel_zoom"] = 100
     for row in get_db().execute("SELECT key, value FROM settings"):
         settings[row["key"]] = row["value"]
-    try:
-        letterhead_zoom = int(settings.get("kop_zoom", "100"))
-    except (TypeError, ValueError):
-        letterhead_zoom = 100
-    settings["kop_zoom"] = (letterhead_zoom if LETTERHEAD_ZOOM_MIN <= letterhead_zoom <= LETTERHEAD_ZOOM_MAX
-                            else 100)
+    for key in ("kop_zoom", "ttd_zoom", "stempel_zoom"):
+        try:
+            zoom = int(settings.get(key, 100))
+        except (TypeError, ValueError):
+            zoom = 100
+        settings[key] = zoom if ZOOM_MIN <= zoom <= ZOOM_MAX else 100
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", settings["warna"] or ""):
         settings["warna"] = DEFAULT_WARNA
     color = settings["warna"].lower()
@@ -133,6 +138,42 @@ def validate_letterhead(raw, mimetype):
             raise ValueError("dimensi kop terlalu besar (maksimal 20 megapiksel).")
 
 
+def validate_print_asset(raw, mimetype):
+    expected_format = LETTERHEAD_TYPES.get(mimetype)
+    if not expected_format:
+        raise ValueError("format gambar tidak didukung.")
+    with Image.open(BytesIO(raw)) as image:
+        if image.format != expected_format:
+            raise ValueError("format gambar tidak cocok dengan tipe file.")
+        if image.width * image.height > LOGO_MAX_PIXELS:
+            raise ValueError("dimensi gambar terlalu besar (maksimal 20 megapiksel).")
+        image.verify()
+
+
+def save_print_asset(form, key, label, errors):
+    if form.get("hapus_" + key):
+        get_db().execute("DELETE FROM settings WHERE key = ?", [key])
+        return
+
+    upload = request.files.get(key)
+    if not upload or not upload.filename:
+        return
+
+    raw = upload.read(LETTERHEAD_MAX + 1)
+    if upload.mimetype not in LETTERHEAD_TYPES or len(raw) > LETTERHEAD_MAX:
+        errors.append(f"{label} tidak disimpan: gunakan PNG, JPG, atau WebP maksimal 2 MB.")
+        return
+    try:
+        validate_print_asset(raw, upload.mimetype)
+    except ValueError as exc:
+        errors.append(f"{label} tidak disimpan: {exc}")
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+        errors.append(f"{label} tidak disimpan: file gambar tidak valid atau dimensinya terlalu besar.")
+    else:
+        data = base64.b64encode(raw).decode()
+        save_setting(key, f"data:{upload.mimetype};base64,{data}")
+
+
 def migrate_saved_logo(settings):
     try:
         header, encoded = settings["logo"].split(",", 1)
@@ -185,15 +226,17 @@ def index():
                     save_setting("layout_" + key, value)
             if re.fullmatch(r"#[0-9a-fA-F]{6}", form.get("warna", "")):
                 save_setting("warna", form["warna"])
-            try:
-                letterhead_zoom = int(form.get("kop_zoom", "100"))
-            except (TypeError, ValueError):
-                errors.append("Ukuran kop tidak valid; gunakan nilai antara 50% dan 150%.")
-            else:
-                if LETTERHEAD_ZOOM_MIN <= letterhead_zoom <= LETTERHEAD_ZOOM_MAX:
-                    save_setting("kop_zoom", str(letterhead_zoom))
+            for key, label in (("kop_zoom", "kop"), ("ttd_zoom", "tanda tangan"),
+                               ("stempel_zoom", "stempel")):
+                try:
+                    zoom = int(form.get(key, "100"))
+                except (TypeError, ValueError):
+                    errors.append(f"Ukuran {label} tidak valid; gunakan nilai antara 50% dan 150%.")
                 else:
-                    errors.append("Ukuran kop tidak valid; gunakan nilai antara 50% dan 150%.")
+                    if ZOOM_MIN <= zoom <= ZOOM_MAX:
+                        save_setting(key, str(zoom))
+                    else:
+                        errors.append(f"Ukuran {label} tidak valid; gunakan nilai antara 50% dan 150%.")
             logo = request.files.get("logo")
             if form.get("hapus_logo"):
                 get_db().execute("DELETE FROM settings WHERE key IN ('logo', 'logo_processed')")
@@ -228,6 +271,8 @@ def index():
                     else:
                         data = base64.b64encode(raw).decode()
                         save_setting("kop_surat", f"data:{letterhead.mimetype};base64,{data}")
+            save_print_asset(form, "ttd", "Tanda tangan", errors)
+            save_print_asset(form, "stempel", "Stempel", errors)
             message = "Tampilan dokumen disimpan."
         get_db().commit()
         flash(" ".join(errors) if errors else message)

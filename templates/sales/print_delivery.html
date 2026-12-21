@@ -1,4 +1,5 @@
 {% extends "print_base.html" %}
+{% from "_owner_signature.html" import owner_signature %}
 {% block title %}Surat jalan {{ d.nomor }}{% endblock %}
 {% block title_bar %}Surat jalan {{ d.nomor }}{% endblock %}
 {% block doc_title %}<span class="sales-doc-title">Surat jalan</span>{% endblock %}
@@ -39,9 +40,6 @@
     <p class="pledge">&nbsp;</p>
     <div class="space"></div>Sopir{% if d.sopir %}: {{ d.sopir }}{% endif %}
   </div>
-  <div class="col">
-    <p class="pledge">{{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}</p>
-    <div class="space"></div><strong>{{ s.penandatangan or s.nama_usaha }}</strong>
-  </div>
+  {{ owner_signature(s, d.tanggal|tgl) }}
 </div>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends "print_base.html" %}
+{% from "_owner_signature.html" import owner_signature %}
 {% block title %}Laporan kas {{ periode }}{% endblock %}
 {% block title_bar %}Laporan kas {{ periode }}{% endblock %}
 {% block doc_head %}
@@ -61,6 +62,6 @@
 
 <div class="sign" style="justify-content:space-between">
   <div class="col"><p class="pledge">Dibuat oleh</p><div class="space"></div>Tanggal: ....................</div>
-  <div class="col"><p class="pledge">Mengetahui</p><div class="space"></div><strong>{{ s.penandatangan or s.nama_usaha }}</strong></div>
+  <div class="owner-approval"><p class="pledge">Mengetahui</p>{{ owner_signature(s) }}</div>
 </div>
 {% endblock %}

@@ -87,6 +87,8 @@ body { margin: 0; background: #dfe3e7; color: var(--ink); font: 10.5pt/1.5 "Sego
 table.lines { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
 table.lines th { background: var(--tint); text-align: left; font-weight: 600; font-size: 9.5pt;
                  padding: 2.2mm 3mm; border-bottom: 1.5pt solid var(--accent); }
+table.lines th.r { text-align: right; }
+table.lines th.c { text-align: center; }
 table.lines td { padding: 2.4mm 3mm; border-bottom: .5pt solid var(--line); vertical-align: top; }
 table.lines tr { break-inside: avoid; }
 .idx { width: 10mm; color: var(--muted); }
@@ -111,9 +113,23 @@ table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: none; c
 .sign .col { width: 52mm; text-align: center; }
 .sign .space { height: 22mm; border-bottom: .75pt solid var(--ink); margin-bottom: 1.5mm;
                display: flex; align-items: center; justify-content: center; }
-.sign.three .col { width: 48mm; }
+.owner-signature { width: 70mm; text-align: center; break-inside: avoid; }
+.owner-signature-date { width: 46mm; margin-left: auto; text-align: right; white-space: nowrap; }
+.owner-signature-space { position: relative; width: 70mm; }
+.sign .space.owner-signature-space { border-bottom: 0; }
+.owner-signature-space::after { position: absolute; right: 0; bottom: 0; width: 46mm;
+                                border-bottom: .75pt solid var(--ink); content: ""; }
+.owner-signature-space .owner-stamp { position: absolute; z-index: 1; left: 0; top: 50%;
+                                      max-height: 30mm; object-fit: contain; transform: translateY(-50%); }
+.owner-signature-space .owner-signature-image { position: absolute; z-index: 2; right: 0; bottom: 0;
+                                                max-height: 22mm; object-fit: contain; }
+.owner-signature-name { display: block; width: 46mm; margin-left: 24mm; }
+.owner-signature-role { margin-left: 24mm; width: 46mm; color: var(--muted); font-size: 9pt; }
+.sign.three .col { width: 44mm; }
 .sign.three .pledge { min-height: 11mm; }
+.sign.three .owner-signature-date { min-height: 11mm; margin-bottom: 2mm; }
 .pledge { margin: 0 0 2mm; font-size: 9.5pt; color: var(--muted); }
+.owner-approval { width: 70mm; text-align: center; break-inside: avoid; }
 
 /* kwitansi */
 .ticket { border: 1.5pt solid var(--accent); padding: 10mm; break-inside: avoid; }
@@ -126,8 +142,6 @@ table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: none; c
                            padding: 1.75mm 3mm; }
 .ticket-foot { display: flex; justify-content: flex-end; align-items: flex-end; gap: 12mm; }
 .ticket-foot .sign { margin: 0; }
-.ticket-foot .sign .col { width: 58mm; }
-.receipt-role { color: var(--muted); font-size: 9pt; }
 
 @media print {
   body { background: #fff; }

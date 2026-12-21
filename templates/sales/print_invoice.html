@@ -1,4 +1,5 @@
 {% extends "print_base.html" %}
+{% from "_owner_signature.html" import owner_signature %}
 {% block title %}Invoice {{ d.nomor }}{% endblock %}
 {% block title_bar %}Invoice {{ d.nomor }}{% endblock %}
 {% block doc_title %}<span class="sales-doc-title">Invoice</span>{% endblock %}
@@ -44,10 +45,6 @@
 </section>
 
 <div class="sign">
-  <div class="col">
-    {{ s.kota }}{% if s.kota %}, {% endif %}{{ d.tanggal|tgl }}
-    <div class="space"></div>
-    <strong>{{ s.penandatangan or s.nama_usaha }}</strong>
-  </div>
+  {{ owner_signature(s, d.tanggal|tgl) }}
 </div>
 {% endblock %}

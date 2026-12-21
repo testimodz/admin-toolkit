@@ -67,6 +67,8 @@ code { font-size: .88em; background: var(--tint); padding: .05rem .3rem; border-
 .letterhead-preview-frame { width: min(100%, 520px); overflow-x: auto; background: var(--tint);
                             border: 1px solid var(--line); border-radius: 7px; padding: .4rem; }
 .letterhead-preview { display: block; width: 100%; max-height: 132px; object-fit: contain; object-position: left center; }
+.asset-preview { display: block; max-width: none; max-height: 132px; height: auto;
+                 object-fit: contain; object-position: left center; }
 .letterhead-zoom { width: min(100%, 520px); }
 .side nav { display: flex; flex-direction: column; gap: .25rem; }
 .side nav a, .side nav .soon, .side .foot { display: flex; align-items: center; gap: .7rem; padding: .58rem .65rem; border-radius: 8px;
