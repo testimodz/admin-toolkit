@@ -27,8 +27,10 @@
   </div>
 
   <div>
+    <div class="items-scroll">
     {{ m.table(items, false) }}
-    {% if errors.items %}<span class="err">{{ errors.items }}</span><br>{% endif %}
+    </div>
+    {% if errors.get('items') %}<span class="err">{{ errors.get('items') }}</span><br>{% endif %}
     <button type="button" class="btn ghost" id="add-row">Tambah baris</button>
   </div>
 

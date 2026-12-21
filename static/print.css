@@ -75,15 +75,19 @@ table.sum tr.grand td { background: var(--accent); color: var(--on-accent); font
 .pledge { margin: 0 0 2mm; font-size: 9.5pt; color: var(--muted); }
 
 /* kwitansi */
-.ticket { border: 1pt solid var(--accent); border-radius: 3px; padding: 9mm; }
-.ledger { display: grid; grid-template-columns: 38mm 1fr; gap: 5mm 0; margin: 0 0 8mm; }
-.ledger dt { color: var(--muted); }
-.ledger dd { margin: 0; border-bottom: .75pt dotted var(--muted); padding-bottom: 1mm; min-height: 1.6em; }
-.ledger dd.say { font-style: italic; }
-.amount { display: inline-block; background: var(--accent); color: var(--on-accent); font-size: 18pt;
-          font-weight: 700; padding: 2.5mm 8mm; }
-.ticket-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+.ticket { border: 1.5pt solid var(--accent); padding: 10mm; break-inside: avoid; }
+.ledger { display: grid; grid-template-columns: 42mm 1fr; column-gap: 4mm; row-gap: 0; margin: 0 0 9mm; }
+.ledger dt { color: var(--muted); padding: 2.5mm 0; border-bottom: .75pt solid var(--line); }
+.ledger dd { margin: 0; padding: 2.5mm 0; border-bottom: .75pt solid var(--line); min-height: 9mm; }
+.ledger dd.say { font-style: italic; font-weight: 600; }
+.amount-wrap { min-width: 70mm; }
+.amount-wrap > .lbl { display: block; margin-bottom: 2mm; }
+.amount { display: block; background: var(--accent); color: var(--on-accent); font-size: 18pt;
+          font-weight: 700; padding: 3.5mm 7mm; text-align: center; }
+.ticket-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12mm; }
 .ticket-foot .sign { margin: 0; }
+.ticket-foot .sign .col { width: 58mm; }
+.receipt-role { color: var(--muted); font-size: 9pt; }
 
 @media print {
   body { background: #fff; }

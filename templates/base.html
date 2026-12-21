@@ -14,7 +14,7 @@
   <div class="app">
     <aside class="side">
       <a class="brand" href="{{ url_for('home') }}">
-        {% if brand.logo %}<img src="{{ brand.logo }}" alt="">{% endif %}
+        {% if brand.logo %}<img class="brand-logo" src="{{ brand.logo }}" alt="">{% endif %}
         <span>{{ brand.nama_usaha }}</span>
       </a>
       <nav aria-label="Menu utama">

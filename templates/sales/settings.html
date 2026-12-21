@@ -11,8 +11,8 @@
   </label>
   {% endfor %}
   <label>Warna dokumen <input type="color" name="warna" value="{{ s.warna }}"></label>
-  <label>Logo <span class="hint">PNG, JPG, atau WebP, maksimal 400 KB.</span>
-    {% if s.logo %}<img src="{{ s.logo }}" alt="Logo saat ini" style="max-height:56px;max-width:160px;object-fit:contain">{% endif %}
+  <label>Logo <span class="hint">PNG, JPG, atau WebP, maksimal 2 MB. Background terang polos di tepi akan dihapus otomatis.</span>
+    {% if s.logo %}<img class="logo-preview" src="{{ s.logo }}" alt="Logo saat ini">{% endif %}
     <input type="file" name="logo" accept="image/png,image/jpeg,image/webp">
   </label>
   {% if s.logo %}<label class="check"><input type="checkbox" name="hapus_logo"> Hapus logo</label>{% endif %}

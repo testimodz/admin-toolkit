@@ -49,7 +49,11 @@
           <a href="{{ url_for('sales.receipt_form', dari_invoice=r.id) }}">Kwitansi</a>
           {% if r.status == 'Belum dibayar' %}
           <form method="post" action="{{ url_for('sales.invoice_status', pid=r.id) }}">
-            <input type="hidden" name="status" value="Lunas"><button class="link">Tandai lunas</button>
+            <input type="hidden" name="status" value="Lunas">
+            <select name="metode_kwitansi" aria-label="Metode pembayaran" style="width:auto">
+              {% for x in metode %}<option>{{ x }}</option>{% endfor %}
+            </select>
+            <button class="link">Tandai lunas</button>
           </form>
           {% endif %}
         {% endif %}

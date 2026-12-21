@@ -5,7 +5,20 @@
 <h1>{{ 'Ubah kwitansi' if editing else 'Buat kwitansi' }}</h1>
 
 <form method="post" class="form">
-  <input type="hidden" name="invoice_id" value="{{ data.invoice_id or '' }}">
+  <label>Invoice
+    <select name="invoice_id" id="invoice-select">
+      <option value="">Tanpa invoice</option>
+      {% for inv in invoice_options %}
+      <option value="{{ inv.id }}"
+              data-pelanggan="{{ inv.pelanggan|e }}"
+              data-jumlah="{{ inv.jumlah }}"
+              data-untuk="{{ inv.uraian|e }}"
+              {{ 'selected' if data.invoice_id == inv.id }}>
+        {{ inv.nomor }} - {{ inv.pelanggan }} - {{ inv.status }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
   <div class="two">
     <label>Nomor kwitansi
       <input name="nomor" value="{{ data.nomor or '' }}" required>
@@ -41,4 +54,13 @@
   </div>
 </form>
 <script src="{{ url_for('static', filename='people.js') }}"></script>
+<script>
+document.getElementById('invoice-select').addEventListener('change', function () {
+  const option = this.options[this.selectedIndex];
+  if (!option.value) return;
+  document.querySelector('[name="diterima_dari"]').value = option.dataset.pelanggan || '';
+  document.querySelector('[name="jumlah"]').value = option.dataset.jumlah || '';
+  document.querySelector('[name="untuk"]').value = option.dataset.untuk || '';
+});
+</script>
 {% endblock %}

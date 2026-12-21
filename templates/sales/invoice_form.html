@@ -12,9 +12,14 @@
       {% if errors.nomor %}<span class="err">{{ errors.nomor }}</span>{% endif %}
     </label>
     <label>Status
-      <select name="status">{% for s in statuses %}<option {{ 'selected' if data.status == s }}>{{ s }}</option>{% endfor %}</select>
+      <select name="status" id="invoice-status">{% for s in statuses %}<option {{ 'selected' if data.status == s }}>{{ s }}</option>{% endfor %}</select>
     </label>
   </div>
+  <label id="receipt-method-field">
+    Metode pembayaran kwitansi
+    <select name="metode_kwitansi">{% for x in metode %}<option {{ 'selected' if receipt_method == x }}>{{ x }}</option>{% endfor %}</select>
+    <span class="hint">Kwitansi pelunasan dibuat otomatis saat invoice disimpan berstatus Lunas.</span>
+  </label>
   <div class="two">
     <label>Tanggal <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required></label>
     <label>Jatuh tempo <span class="hint">Kosongkan untuk transaksi tunai/cash di tempat.</span>
@@ -32,8 +37,10 @@
   </label>
 
   <div>
+    <div class="items-scroll">
     {{ m.table(items, true) }}
-    {% if errors.items %}<span class="err">{{ errors.items }}</span><br>{% endif %}
+    </div>
+    {% if errors.get('items') %}<span class="err">{{ errors.get('items') }}</span><br>{% endif %}
     <button type="button" class="btn ghost" id="add-row">Tambah baris</button>
   </div>
 
@@ -44,6 +51,13 @@
   <dl class="sum"><dt>Subtotal</dt><dd id="sub">Rp 0</dd><dt>Total</dt><dd id="grand">Rp 0</dd></dl>
 
   <label>Catatan <textarea name="catatan" rows="2">{{ data.catatan or '' }}</textarea></label>
+  {% if has_delivery %}
+  <p class="hint">Surat jalan untuk invoice ini sudah dibuat.</p>
+  {% else %}
+  <label class="check"><input type="checkbox" name="buat_surat_jalan" {{ 'checked' if create_delivery }}>
+    Buat surat jalan setelah invoice disimpan
+  </label>
+  {% endif %}
   <div class="actions">
     <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan invoice' }}</button>
     <a class="btn ghost" href="{{ url_for('sales.invoices') }}">Batal</a>
@@ -51,4 +65,13 @@
 </form>
 <script src="{{ url_for('static', filename='items.js') }}"></script>
 <script src="{{ url_for('static', filename='people.js') }}"></script>
+<script>
+const invoiceStatus = document.getElementById('invoice-status');
+const receiptMethodField = document.getElementById('receipt-method-field');
+function syncReceiptMethod() {
+  receiptMethodField.hidden = invoiceStatus.value !== 'Lunas';
+}
+invoiceStatus.addEventListener('change', syncReceiptMethod);
+syncReceiptMethod();
+</script>
 {% endblock %}
