@@ -1,5 +1,5 @@
-// Mengisi alamat otomatis saat nama dipilih dari Data orang,
-// dan menawarkan menyimpan nama baru ke Data orang.
+// Mengisi alamat otomatis saat nama dipilih dari Data Kontak,
+// dan menawarkan menyimpan nama baru ke Data Kontak.
 (function () {
   document.querySelectorAll('input[list]').forEach(function (input) {
     var list = document.getElementById(input.getAttribute('list'));

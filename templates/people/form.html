@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Ubah data' if editing else 'Tambah orang' }}{% endblock %}
+{% block title %}{{ 'Ubah kontak' if editing else 'Tambah kontak' }}{% endblock %}
 {% block content %}
-<h1>{{ 'Ubah data' if editing else 'Tambah orang' }}</h1>
+<h1>{{ 'Ubah kontak' if editing else 'Tambah kontak' }}</h1>
 
 <form method="post" class="form">
   <label>Nama
@@ -11,12 +11,13 @@
 
   <div class="two">
     <label>Kategori
-      <select name="kategori">
+      <select name="kategori" required>
         {% for c in categories %}<option {{ 'selected' if data.kategori == c }}>{{ c }}</option>{% endfor %}
       </select>
       {% if errors.kategori %}<span class="err">{{ errors.kategori }}</span>{% endif %}
+      <span class="hint"><a href="{{ url_for('people.categories') }}">Kelola kategori</a></span>
     </label>
-    <label>Nomor induk (NIP / NIS / no. anggota)
+    <label>Nomor referensi
       <input name="nomor_induk" value="{{ data.nomor_induk or '' }}">
     </label>
   </div>

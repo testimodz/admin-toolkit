@@ -37,8 +37,8 @@
     <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
     {% if errors.tujuan %}<span class="err">{{ errors.tujuan }}</span>{% endif %}
   </label>
-  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data orang. Simpan sekalian.</label>
-  <label>Alamat tujuan <span class="hint">Kosongkan untuk "di Tempat", atau ambil dari Data orang bila namanya sama.</span>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data Kontak. Simpan sekalian.</label>
+  <label>Alamat tujuan <span class="hint">Alamat dapat diisi manual atau terisi dari Data Kontak. Jika kosong, surat mencetak "di Tempat"; kata "di" ditambahkan otomatis saat alamat diisi.</span>
     <textarea name="alamat_tujuan" rows="2">{{ data.alamat_tujuan or '' }}</textarea>
   </label>
   <label>Isi surat <span class="hint">Salam pembuka "Dengan hormat," ditambahkan otomatis. Ganti teks dalam [kurung siku] sebelum mencetak.</span>

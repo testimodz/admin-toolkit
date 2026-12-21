@@ -1,12 +1,12 @@
 # Toolkit Administrasi
 
-Aplikasi administrasi lokal untuk data orang, penjualan, keuangan, surat, dan pemantauan server. Aplikasi dibuat dengan Python, Flask, dan SQLite.
+Aplikasi administrasi lokal untuk data kontak, penjualan, keuangan, surat, dan pemantauan server. Aplikasi dibuat dengan Python, Flask, dan SQLite.
 
 ## Persyaratan
 
 - Python 3.9 atau lebih baru
 - Git untuk mengambil kode dari GitHub
-- Koneksi internet saat clone dan memasang dependensi. Setelah itu, aplikasi bisa digunakan offline, kecuali saat menjalankan pengecekan HTTP/TCP yang dikonfigurasi di menu **Server > Layanan**.
+- Koneksi internet saat clone dan memasang dependensi. Setelah itu, aplikasi bisa digunakan offline, kecuali saat menjalankan pengecekan HTTP/TCP yang dikonfigurasi di menu **Manajemen Sistem > Layanan**.
 
 ## Instalasi di Windows
 
@@ -62,7 +62,7 @@ source .venv/bin/activate
 python app.py
 ```
 
-Pengecekan layanan HTTP/TCP di menu **Server > Layanan** menghubungi target yang ditambahkan pengguna. Fitur lain tidak memerlukan koneksi internet saat aplikasi digunakan.
+Pengecekan layanan HTTP/TCP di menu **Manajemen Sistem > Layanan** menghubungi target yang ditambahkan pengguna. Fitur lain tidak memerlukan koneksi internet saat aplikasi digunakan.
 
 ## Memperbarui aplikasi
 
@@ -97,15 +97,15 @@ Data disimpan lokal di folder `data/` dan tidak ikut Git:
 - `data/toolkit.log`: log aplikasi
 - `data/.secret_key`: kunci sesi lokal
 
-Jangan hapus folder `data/` jika ingin mempertahankan data. Untuk memindahkan instalasi, salin folder `data/` atau buat dan pulihkan backup melalui menu **Server > Backup**.
+Jangan hapus folder `data/` jika ingin mempertahankan data. Untuk memindahkan instalasi, salin folder `data/` atau buat dan pulihkan backup melalui menu **Manajemen Sistem > Backup**.
 
 ## Modul
 
-- Data orang
+- Data kontak: pelanggan, pemasok, karyawan, dan kategori yang dikelola pengguna
 - Penjualan: invoice, surat jalan, dan kwitansi
 - Keuangan: kas masuk/keluar dan laporan
-- Surat & dokumen: surat keluar, arsip surat masuk, disposisi, dan template
-- Server: status sistem, pengecekan layanan, backup, dan log
+- Persuratan dan Dokumen: surat keluar, arsip surat masuk, disposisi, dan template
+- Manajemen Sistem: status server, pengecekan layanan, backup, dan log
 
 ## Keamanan
 

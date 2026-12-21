@@ -19,7 +19,7 @@
     <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
     {% if errors.penerima %}<span class="err">{{ errors.penerima }}</span>{% endif %}
   </label>
-  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data orang. Simpan sekalian.</label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data Kontak. Simpan sekalian.</label>
   <label>Alamat pengiriman <textarea name="alamat" rows="2">{{ data.alamat or '' }}</textarea></label>
   <div class="two">
     <label>Kendaraan / no. polisi <input name="kendaraan" value="{{ data.kendaraan or '' }}"></label>

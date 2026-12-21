@@ -13,16 +13,16 @@ BASE = Path(__file__).parent
 # Tambah modul baru: buat blueprint di modules/, daftarkan di create_app(),
 # lalu ubah ready=True di sini.
 MODULES = [
-    {"icon": "users", "label": "Data orang", "endpoint": "people.index", "ready": True,
-     "desc": "Karyawan, siswa, anggota, pelanggan"},
+    {"icon": "users", "label": "Data Kontak", "endpoint": "people.index", "ready": True,
+     "desc": "Pelanggan, pemasok, karyawan, dan pihak lainnya"},
     {"icon": "receipt", "label": "Penjualan", "endpoint": "sales.index", "ready": True,
-     "desc": "Invoice, surat jalan, kwitansi"},
+     "desc": "Invoice, surat jalan, dan kwitansi"},
     {"icon": "wallet", "label": "Keuangan", "endpoint": "finance.index", "ready": True,
-     "desc": "Kas masuk/keluar, laporan"},
-    {"icon": "mail", "label": "Surat & dokumen", "endpoint": "letters.index", "ready": True,
-     "desc": "Surat umum, arsip, nomor surat"},
-    {"icon": "server", "label": "Server", "endpoint": "server.index", "ready": True,
-     "desc": "Status, layanan, backup, log"},
+     "desc": "Pencatatan kas dan laporan keuangan"},
+    {"icon": "mail", "label": "Persuratan dan Dokumen", "endpoint": "letters.index", "ready": True,
+     "desc": "Surat umum, arsip, disposisi, dan penomoran"},
+    {"icon": "server", "label": "Manajemen Sistem", "endpoint": "server.index", "ready": True,
+     "desc": "Status server, pengecekan layanan, backup, dan log"},
 ]
 
 

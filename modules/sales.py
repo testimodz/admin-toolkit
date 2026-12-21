@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 from db import get_db
 from modules.document_layouts import layout_for
+from modules.people import default_category
 from modules.settings import get_settings
 from util import nice, rnd, terbilang, to_int, to_num
 
@@ -120,10 +121,15 @@ def people_names():
 
 
 def ensure_person(nama, alamat="", kategori="Pelanggan"):
-    """Simpan ke Data orang bila namanya belum ada (tidak membuat duplikat)."""
+    """Simpan ke Data Kontak bila namanya belum ada (tidak membuat duplikat)."""
     db = get_db()
     if not nama or db.execute("SELECT 1 FROM people WHERE nama = ? COLLATE NOCASE", [nama]).fetchone():
         return
+    if not db.execute("SELECT 1 FROM people_categories WHERE nama = ? COLLATE NOCASE",
+                      [kategori]).fetchone():
+        kategori = default_category()
+    if not kategori:
+        raise ValueError("Tambahkan kategori kontak sebelum menyimpan kontak baru.")
     db.execute("INSERT INTO people (nama, kategori, alamat, aktif, dibuat) VALUES (?, ?, ?, 1, ?)",
                [nama, kategori, alamat or None, datetime.now().isoformat(timespec="seconds")])
 

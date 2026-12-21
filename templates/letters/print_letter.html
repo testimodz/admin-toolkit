@@ -14,7 +14,12 @@
 
   <div class="l-to">
     <span>Yth. <strong>{{ d.tujuan }}</strong></span>
-    <span class="pre">{{ d.alamat_tujuan or 'di Tempat' }}</span>
+    {% set alamat_tujuan = (d.alamat_tujuan or '')|trim %}
+    {% if alamat_tujuan %}
+    <span class="pre">{{ alamat_tujuan if alamat_tujuan[:3]|lower == 'di ' else 'di ' ~ alamat_tujuan }}</span>
+    {% else %}
+    <span class="pre">di Tempat</span>
+    {% endif %}
   </div>
 
   <p>Dengan hormat,</p>

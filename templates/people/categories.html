@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Kategori Kontak{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Kategori Kontak</h1>
+  <a class="btn ghost" href="{{ url_for('people.index') }}">Kembali ke Data Kontak</a>
+</div>
+
+<form method="post" class="form">
+  <label>Nama kategori
+    <input name="nama" maxlength="50" required>
+    {% if errors.nama %}<span class="err">{{ errors.nama }}</span>{% endif %}
+  </label>
+  <div class="actions"><button class="btn">Tambah kategori</button></div>
+</form>
+
+<h2>Kategori tersedia</h2>
+<p class="muted">Kategori awal dapat disesuaikan. Jika kategori masih dipakai, pilih kategori pengganti agar data kontak tetap tersimpan.</p>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Nama kategori</th><th>Data kontak</th><th></th></tr></thead>
+    <tbody>
+      {% for category in categories %}
+      <tr>
+        <td>{{ category.nama }}</td>
+        <td>{{ category.jumlah }}</td>
+        <td class="acts">
+          <form method="post" action="{{ url_for('people.category_delete', category_id=category.id) }}"
+                onsubmit="return confirm('Hapus kategori ini?')">
+            {% if category.jumlah %}
+            <select name="ganti_ke" required aria-label="Pindahkan data ke kategori">
+              <option value="">Pilih kategori pengganti</option>
+              {% for option in categories if option.id != category.id %}
+              <option value="{{ option.nama }}" {{ 'selected' if option.nama == 'Lainnya' }}>{{ option.nama }}</option>
+              {% endfor %}
+            </select>
+            {% endif %}
+            <button class="link danger">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

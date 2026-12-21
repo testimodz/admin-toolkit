@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Data orang{% endblock %}
+{% block title %}Data Kontak{% endblock %}
 {% block content %}
 <div class="head">
-  <h1>Data orang</h1>
+  <h1>Data Kontak</h1>
   <div class="actions">
     <a class="btn ghost" href="{{ url_for('people.export', **filters) }}">Ekspor CSV</a>
-    <a class="btn" href="{{ url_for('people.new') }}">Tambah orang</a>
+    <a class="btn ghost" href="{{ url_for('people.categories') }}">Kelola kategori</a>
+    <a class="btn" href="{{ url_for('people.new') }}">Tambah kontak</a>
   </div>
 </div>
 
@@ -26,7 +27,7 @@
 {% if rows %}
 <div class="scroll">
 <table>
-  <thead><tr><th>Nama</th><th>Kategori</th><th>Nomor induk</th><th>Kontak</th><th></th></tr></thead>
+  <thead><tr><th>Nama</th><th>Kategori</th><th>Nomor referensi</th><th>Kontak</th><th></th></tr></thead>
   <tbody>
   {% for r in rows %}
     <tr class="{{ 'off' if not r.aktif }}">
@@ -48,6 +49,6 @@
 </div>
 <p class="muted">{{ rows|length }} data ditampilkan.</p>
 {% else %}
-<p class="empty">Tidak ada data yang cocok. Ubah filter atau <a href="{{ url_for('people.new') }}">tambah orang baru</a>.</p>
+<p class="empty">Tidak ada data yang cocok. Ubah filter atau <a href="{{ url_for('people.new') }}">tambah kontak baru</a>.</p>
 {% endif %}
 {% endblock %}

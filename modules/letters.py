@@ -10,7 +10,7 @@ from werkzeug.utils import secure_filename
 
 from db import get_db
 from modules.document_layouts import layout_for
-from modules.sales import ensure_person, fill_alamat, people_names
+from modules.sales import ensure_person, people_names
 from modules.settings import get_settings, save_setting
 
 bp = Blueprint("letters", __name__, url_prefix="/surat")
@@ -166,7 +166,6 @@ def out_form(pid=None):
         data["sifat"] = data["sifat"] if data["sifat"] in SIFAT else SIFAT[0]
         errors = {k: "Wajib diisi." for k in ("nomor", "tanggal", "perihal", "tujuan", "isi") if not data[k]}
         if not errors:
-            data["alamat_tujuan"] = data["alamat_tujuan"] or fill_alamat(data["tujuan"])
             try:
                 if pid:
                     db.execute(f"UPDATE letters_out SET {', '.join(c + '=?' for c in OUT_COLS)} WHERE id = ?",
