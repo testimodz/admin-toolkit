@@ -1,0 +1,60 @@
+{% extends "print_base.html" %}
+{% from "_owner_signature.html" import owner_signature %}
+{% block title %}Slip Gaji {{ d.nomor }}{% endblock %}
+{% block title_bar %}Slip Gaji {{ d.nomor }}{% endblock %}
+{% block doc_title %}<span class="sales-doc-title">Slip Gaji</span>{% endblock %}
+{% block body %}
+<section class="slip-info">
+  <div class="slip-info-block">
+    <div class="lbl-h">Informasi Karyawan</div>
+    <div class="slip-info-list">
+      <div class="slip-info-row"><span class="slip-info-key">Nama</span><span class="slip-info-val">{{ d.karyawan }}</span></div>
+      {% if d.jabatan %}<div class="slip-info-row"><span class="slip-info-key">Jabatan</span><span class="slip-info-val">{{ d.jabatan }}</span></div>{% endif %}
+      {% if d.status %}<div class="slip-info-row"><span class="slip-info-key">Status</span><span class="slip-info-val">{{ d.status }}</span></div>{% endif %}
+    </div>
+  </div>
+  <div class="slip-info-block">
+    <div class="lbl-h">Periode Pembayaran</div>
+    <div class="slip-info-list">
+      <div class="slip-info-row"><span class="slip-info-key">Periode</span><span class="slip-info-val">{{ periode_label }}</span></div>
+      <div class="slip-info-row"><span class="slip-info-key">Tanggal dibayar</span><span class="slip-info-val">{{ d.tanggal|tgl }}</span></div>
+      <div class="slip-info-row"><span class="slip-info-key">Metode</span><span class="slip-info-val">{{ d.metode }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="two-col slip-rincian">
+  {% for key, title in (('Pendapatan', 'Pendapatan'), ('Potongan', 'Potongan')) %}
+  <div class="slip-col">
+    <div class="lbl-h">{{ title }}</div>
+    <div class="slip-rows">
+      {% for i in per[key] %}
+      <div class="slip-row"><span>{{ i.deskripsi }}</span><span class="r">{{ i.jumlah|rp }}</span></div>
+      {% else %}
+      <div class="slip-row pledge">Tidak ada.</div>
+      {% endfor %}
+    </div>
+    <div class="slip-col-total"><span>Jumlah {{ title }}</span><span class="r">{{ tot[key|lower]|rp }}</span></div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="sumrow slip-total">
+  <div class="end"><span class="lbl">Jumlah Diterima</span><strong>{{ tot.diterima|rp }}</strong></div>
+</section>
+
+<section class="foot">
+  <div class="notes">
+    <div class="note say"><span class="lbl">Terbilang</span>{{ terbilang }}</div>
+    {% if d.catatan %}<div class="note"><span class="lbl">Catatan</span>{{ d.catatan }}</div>{% endif %}
+  </div>
+</section>
+
+<div class="sign three">
+  <div class="col">
+    <p class="pledge">Diterima oleh</p>
+    <div class="space"></div>{{ d.karyawan }}
+  </div>
+  {{ owner_signature(s, d.tanggal|tgl, s.jabatan_penandatangan) }}
+</div>
+{% endblock %}

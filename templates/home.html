@@ -52,6 +52,7 @@
   <div><span>Uang masuk</span><strong class="pos">{{ cash.masuk|rp }}</strong></div>
   <div><span>Uang keluar</span><strong class="neg">{{ cash.keluar|rp }}</strong></div>
   <div><span>Piutang ({{ sales.belum }} invoice)</span><strong>{{ sales.nilai|rp }}</strong></div>
+  <div><span>Gaji dibayar ({{ payroll.count }} slip)</span><strong>{{ payroll.total|rp }}</strong></div>
   <div><span>Kontak aktif</span><strong>{{ stats.total }}</strong></div>
 </div>
 
@@ -62,6 +63,7 @@
   <a class="btn ghost" href="{{ url_for('finance.form', jenis='Keluar') }}">Catat uang keluar</a>
   <a class="btn ghost" href="{{ url_for('letters.in_form') }}">Catat surat masuk</a>
   <a class="btn ghost" href="{{ url_for('letters.out_form') }}">Buat surat</a>
+  <a class="btn ghost" href="{{ url_for('payroll.slip_form') }}">Buat slip gaji</a>
 </div>
 
 <h2>Semua modul</h2>

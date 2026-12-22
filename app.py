@@ -6,7 +6,7 @@ from flask import Flask, render_template
 
 import db
 import util
-from modules import finance, letters, people, sales, server, settings
+from modules import finance, letters, payroll, people, sales, server, settings
 
 BASE = Path(__file__).parent
 
@@ -19,6 +19,8 @@ MODULES = [
      "desc": "Invoice, surat jalan, dan kwitansi"},
     {"icon": "wallet", "label": "Keuangan", "endpoint": "finance.index", "ready": True,
      "desc": "Pencatatan kas dan laporan keuangan"},
+    {"icon": "payroll", "label": "Penggajian", "endpoint": "payroll.index", "ready": True,
+     "desc": "Slip gaji karyawan beserta catatan kasnya"},
     {"icon": "mail", "label": "Persuratan dan Dokumen", "endpoint": "letters.index", "ready": True,
      "desc": "Surat umum, arsip, disposisi, dan penomoran"},
     {"icon": "server", "label": "Manajemen Sistem", "endpoint": "server.index", "ready": True,
@@ -48,13 +50,15 @@ def create_app():
         logger.addHandler(handler)
         logger.setLevel(logging.INFO)
 
-    db.init_app(app, [people.SCHEMA, sales.SCHEMA, finance.SCHEMA, letters.SCHEMA, server.SCHEMA])
+    db.init_app(app, [people.SCHEMA, sales.SCHEMA, finance.SCHEMA, letters.SCHEMA, server.SCHEMA,
+                      payroll.SCHEMA])
     app.register_blueprint(settings.bp)
     app.register_blueprint(people.bp)
     app.register_blueprint(sales.bp)
     app.register_blueprint(finance.bp)
     app.register_blueprint(letters.bp)
     app.register_blueprint(server.bp)
+    app.register_blueprint(payroll.bp)
 
     for fn in (util.rp, util.tgl, util.qty):
         app.add_template_filter(fn, fn.__name__)
@@ -68,7 +72,7 @@ def create_app():
     def home():
         return render_template("home.html", today=util.hari_ini(), stats=people.stats(), sales=sales.stats(),
                                cash=finance.stats(), letters=letters.stats(),
-                               server=server.stats())
+                               server=server.stats(), payroll=payroll.stats())
 
     logger.info("Aplikasi dimulai")
     return app

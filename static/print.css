@@ -14,10 +14,10 @@ body { margin: 0; background: #dfe3e7; color: var(--ink); font: 10.5pt/1.5 "Sego
               background: transparent; color: #fff; cursor: pointer; }
 .bar button.primary { background: #fff; color: #14202b; border-color: #fff; font-weight: 600; }
 
-.sheet { --tint: #eef3f3; background: #fff; width: 210mm; min-height: 297mm; margin: 1.25rem auto;
+.sheet { --tint: color-mix(in srgb, var(--accent) 9%, #fff); background: #fff; width: 210mm; min-height: 297mm; margin: 1.25rem auto;
          padding: 16mm; box-shadow: 0 2px 14px rgba(0, 0, 0, .18); overflow-x: clip; }
-@supports (background: color-mix(in srgb, red 10%, white)) {
-  .sheet { --tint: color-mix(in srgb, var(--accent) 9%, #fff); }
+@supports not (background: color-mix(in srgb, red 10%, white)) {
+  .sheet { --tint: #eef3f3; }
 }
 
 /* kop dan judul dokumen */
@@ -104,7 +104,7 @@ table.lines tr { break-inside: avoid; }
 .note.say { font-style: italic; }
 table.sum { width: 80mm; border-collapse: collapse; flex-shrink: 0; }
 table.sum td { padding: 1.4mm 0; }
-table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: none; color: var(--ink);
+table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: var(--tint); color: var(--ink);
                         font-weight: 700; font-size: 12pt; padding: 2.6mm 3mm; }
 
 /* tanda tangan */
@@ -138,7 +138,7 @@ table.sum tr.grand td { border-top: 1.5pt solid var(--line); background: none; c
 .ledger dd { margin: 0; padding: 2.5mm 0; border-bottom: .75pt solid var(--line); min-height: 9mm; }
 .ledger dd.say { font-style: italic; font-weight: 600; }
 .ledger dd.invoice-ref { color: var(--ink); font-weight: 700; }
-.ledger dd.receipt-total { border: .75pt solid var(--line); color: var(--ink); font-weight: 700;
+.ledger dd.receipt-total { border: .75pt solid var(--line); background: var(--tint); color: var(--ink); font-weight: 700;
                            padding: 1.75mm 3mm; }
 .ticket-foot { display: flex; justify-content: flex-end; align-items: flex-end; gap: 12mm; }
 .ticket-foot .sign { margin: 0; }
@@ -195,9 +195,31 @@ table.info td:first-child { width: 38mm; color: var(--muted); }
 .sumrow > div:first-child { border-left: 0; }
 .sumrow .lbl { display: block; }
 .sumrow strong { font-size: 12pt; }
-.sumrow .end { background: var(--accent); color: var(--on-accent); }
-.sumrow .end .lbl { color: inherit; opacity: .85; }
-table.lines tfoot td { font-weight: 700; border-top: 1.5pt solid var(--accent); border-bottom: 0; }
+.sumrow .end { background: var(--tint); color: var(--ink); }
+.sumrow .end .lbl { color: inherit; opacity: 1; }
+table.lines tfoot td { font-weight: 700; border-top: 1.5pt solid var(--accent); border-bottom: 0; background: var(--tint); }
 table.mini { width: 100%; border-collapse: collapse; }
 table.mini td { padding: 1.4mm 0; border-bottom: .5pt solid var(--line); }
+table.mini tr.total td { font-weight: 700; border-bottom: 0; border-top: 1.5pt solid var(--accent); background: var(--tint); }
+.slip-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-bottom: 6mm;
+             align-items: stretch; }
+.slip-info-block { display: flex; flex-direction: column; }
+.slip-info-block .lbl-h { margin-bottom: 1.5mm; }
+.slip-info-list { flex: 1; margin: 0; font-size: .9em; }
+.slip-info-row { display: flex; align-items: baseline; justify-content: space-between; gap: 2mm;
+                 padding: 1.4mm 0; border-bottom: .5pt solid var(--line); }
+.slip-info-row:last-child { border-bottom: 0; }
+.slip-info-key { flex: none; white-space: nowrap; color: var(--muted); }
+.slip-info-val { margin-left: auto; text-align: right; overflow-wrap: anywhere; }
+.slip-rincian { align-items: stretch; }
+.slip-col { display: flex; flex-direction: column; }
+.slip-col .lbl-h { flex: none; }
+.slip-rows { flex: 1; }
+.slip-row { display: flex; justify-content: space-between; gap: 4mm; padding: 1.4mm 0; border-bottom: .5pt solid var(--line); }
+.slip-col-total { display: flex; justify-content: space-between; gap: 4mm; padding: 1.4mm 0; font-weight: 700;
+                  background: var(--tint); border-top: 1.5pt solid var(--accent); }
+.slip-rincian .pledge { margin: 0; }
+.slip-total { grid-template-columns: 1fr; }
+.slip-total .end { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+.slip-total strong { font-size: 13pt; }
 .recap { margin-top: 2mm; }

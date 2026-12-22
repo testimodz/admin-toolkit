@@ -4,9 +4,10 @@ LAYOUTS = (("minimalis", "Minimalis"), ("formal", "Formal"))
 LAYOUT_MODULES = (
     ("sales", "Penjualan", "Invoice, surat jalan, dan kwitansi"),
     ("finance", "Keuangan", "Laporan kas"),
+    ("payroll", "Penggajian", "Slip gaji karyawan"),
     ("letters", "Surat & dokumen", "Surat keluar, undangan, dan disposisi"),
 )
-DEFAULT_LAYOUTS = {"sales": "minimalis", "finance": "formal", "letters": "formal"}
+DEFAULT_LAYOUTS = {"sales": "minimalis", "finance": "formal", "payroll": "minimalis", "letters": "formal"}
 LAYOUT_VALUES = {value for value, _ in LAYOUTS}
 
 

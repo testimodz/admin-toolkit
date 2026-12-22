@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah slip gaji' if editing else 'Buat slip gaji' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Ubah slip gaji' if editing else 'Buat slip gaji' }}</h1>
+
+{% macro row(it) %}
+<tr>
+  <td style="width:8rem">
+    <select name="jenis" aria-label="Jenis">
+      {% for j in jenis_list %}<option {{ 'selected' if it.jenis|default('') == j }}>{{ j }}</option>{% endfor %}
+    </select>
+  </td>
+  <td><input name="deskripsi" value="{{ it.deskripsi or '' }}" placeholder="Misalnya: uang transport, beasiswa" aria-label="Uraian"></td>
+  <td style="width:10rem"><input class="num" name="jumlah" type="number" step="1" min="0" value="{{ it.jumlah if it.jumlah is defined and it.jumlah != '' else '' }}" aria-label="Jumlah"></td>
+  <td style="width:4rem"><button type="button" class="link danger rm">Hapus</button></td>
+</tr>
+{% endmacro %}
+
+<form method="post" class="form wide">
+  <div class="two">
+    <label>Nomor slip
+      <input name="nomor" value="{{ data.nomor or '' }}" required>
+      {% if errors.nomor %}<span class="err">{{ errors.nomor }}</span>{% endif %}
+    </label>
+    <label>Periode gaji <input type="month" name="periode" value="{{ data.periode or '' }}" required>
+      {% if errors.periode %}<span class="err">{{ errors.periode }}</span>{% endif %}
+    </label>
+  </div>
+  <div class="two">
+    <label>Tanggal dibayar
+      <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required>
+      {% if errors.tanggal %}<span class="err">{{ errors.tanggal }}</span>{% endif %}
+    </label>
+    <label>Metode
+      <select name="metode">{% for x in metode %}<option {{ 'selected' if data.metode == x }}>{{ x }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label>Karyawan
+    <input name="karyawan" list="people" value="{{ data.karyawan or '' }}" required autocomplete="off">
+    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
+    {% if errors.karyawan %}<span class="err">{{ errors.karyawan }}</span>{% endif %}
+  </label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data Kontak. Simpan sekalian sebagai karyawan.</label>
+  <div class="two">
+    <label>Jabatan <input name="jabatan" value="{{ data.jabatan or '' }}"></label>
+    <label>Status <span class="hint">Kosongkan bila tidak perlu.</span>
+      <input name="status" list="status-list" value="{{ data.status or '' }}" autocomplete="off" placeholder="misalnya: Karyawan Tetap">
+      <datalist id="status-list">{% for s in status_list %}<option value="{{ s }}">{% endfor %}</datalist>
+    </label>
+  </div>
+
+  <p class="hint">Isi rincian yang berlaku saja. Baris yang kosong tidak dicetak di slip gaji.</p>
+  {% for jenis, section in sections %}
+  <h2>{{ jenis }}</h2>
+  <div class="two">
+    {% for key, label in section %}
+    <label>{{ label }} (Rp)
+      <input class="num" type="number" step="1" min="0" name="{{ key }}" value="{{ data[key] or '' }}" placeholder="0">
+    </label>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <h2>PPh 21</h2>
+  <div class="two">
+    <label>Persentase PPh 21 (%)
+      <input class="num" type="number" step="any" min="0" max="100" name="pph_persen" value="{{ '%g'|format(data.pph_persen) if data.pph_persen else 0 }}" placeholder="0">
+      <span class="hint">Kosongkan atau isi 0 bila tidak dipotong. Nominal dihitung otomatis dari total pendapatan.</span>
+    </label>
+    <label>Nominal PPh 21 (otomatis)
+      <input class="num" type="text" id="pph-nominal" value="" readonly tabindex="-1">
+    </label>
+  </div>
+
+  <h2>Rincian lain-lain</h2>
+  <div>
+    <div class="items-scroll">
+    <table class="items">
+      <thead><tr><th>Jenis</th><th>Uraian</th><th class="num">Jumlah</th><th></th></tr></thead>
+      <tbody id="items">{% for it in (items or [{}]) %}{{ row(it) }}{% endfor %}</tbody>
+    </table>
+    <template id="row-tpl">{{ row({}) }}</template>
+    </div>
+    {% if errors.get('items') %}<span class="err">{{ errors.get('items') }}</span><br>{% endif %}
+    <button type="button" class="btn ghost" id="add-row">Tambah baris</button>
+  </div>
+
+  <dl class="sum">
+    <dt>Total pendapatan</dt><dd id="pend">Rp 0</dd>
+    <dt>Total potongan</dt><dd id="pot">Rp 0</dd>
+    <dt>Jumlah diterima</dt><dd id="grand">Rp 0</dd>
+  </dl>
+
+  <label>Catatan <textarea name="catatan" rows="2">{{ data.catatan or '' }}</textarea></label>
+  <label class="check"><input type="checkbox" name="catat_kas" {{ 'checked' if catat_kas }}>
+    Catat sebagai uang keluar di modul Keuangan
+  </label>
+  {% if data.cash_id %}<p class="hint">Slip ini sudah tercatat di kas. Menghapus centang di atas akan menghapus catatan kasnya.</p>{% endif %}
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan slip gaji' }}</button>
+    <a class="btn ghost" href="{{ url_for('payroll.slips') }}">Batal</a>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='payroll.js') }}"></script>
+<script src="{{ url_for('static', filename='people.js') }}"></script>
+{% endblock %}

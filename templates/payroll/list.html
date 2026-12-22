@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Slip Gaji{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Slip Gaji</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('payroll.export', **filters) }}">Ekspor CSV</a>
+    <a class="btn" href="{{ url_for('payroll.slip_form') }}">Buat slip gaji</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <input type="month" name="bulan" value="{{ filters.bulan }}" aria-label="Periode" style="width:auto">
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Cari nomor, nama, atau jabatan" aria-label="Cari">
+  <button class="btn ghost">Terapkan</button>
+</form>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Nomor</th><th>Periode</th><th>Karyawan</th><th>Dibayar</th><th class="num">Diterima</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.nomor }}</td>
+      <td>{{ r.periode_label }}</td>
+      <td>{{ r.karyawan }}{% if r.jabatan %}<br><span class="muted">{{ r.jabatan }}</span>{% endif %}{% if r.status %}<br><span class="tag">{{ r.status }}</span>{% endif %}</td>
+      <td>{{ r.tanggal|tgl }}</td>
+      <td class="num">{{ r.diterima|rp }}</td>
+      <td class="row-actions">
+        <span class="tag {{ 'ok' if r.cash_id else 'warn' }}">{{ 'tercatat di kas' if r.cash_id else 'belum di kas' }}</span>
+        <a href="{{ url_for('payroll.slip_print', pid=r.id) }}" target="_blank">Cetak</a>
+        <a href="{{ url_for('payroll.slip_form', pid=r.id) }}">Ubah</a>
+        <form method="post" action="{{ url_for('payroll.slip_delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus slip gaji {{ r.nomor|e }}? Catatan kas terkait juga dihapus.')">
+          <button class="link danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">{{ rows|length }} slip ditampilkan. Total dibayar: {{ total|rp }}.</p>
+{% else %}
+<p class="empty">Belum ada slip gaji pada periode ini. Ubah filter atau <a href="{{ url_for('payroll.slip_form') }}">buat slip gaji</a> untuk memulai.</p>
+{% endif %}
+{% endblock %}
