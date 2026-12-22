@@ -1,0 +1,32 @@
+{% extends "print_base.html" %}
+{% from "_owner_signature.html" import owner_signature %}
+{% block title %}Rekap Kehadiran {{ periode_label }}{% endblock %}
+{% block title_bar %}Rekap Kehadiran {{ periode_label }}{% endblock %}
+{% block doc_head %}
+<div class="doc">
+  <div class="doc-title">Rekap Kehadiran</div>
+  <div class="doc-no">{{ periode_label }}</div>
+</div>
+{% endblock %}
+{% block body %}
+<table class="lines">
+  <thead><tr><th>Karyawan</th>{% for s in status_list %}<th class="r">{{ s }}</th>{% endfor %}<th class="r">Lembur</th><th class="r">Total</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.karyawan }}</td>
+      {% for s in status_list %}<td class="r">{{ r[s] or '' }}</td>{% endfor %}
+      <td class="r">{{ r.lembur|qty }}</td><td class="r">{{ r.total }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td>Jumlah</td>
+      {% for s in status_list %}<td class="r">{{ totals[s] }}</td>{% endfor %}
+      <td class="r">{{ totals.lembur|qty }}</td><td class="r">{{ rows|sum(attribute='total') }}</td></tr>
+  </tfoot>
+</table>
+
+<div class="sign" style="justify-content:space-between">
+  <div class="col"><p class="pledge">Dibuat oleh</p><div class="space"></div>Tanggal: ....................</div>
+  <div class="owner-approval"><p class="pledge">Mengetahui</p>{{ owner_signature(s) }}</div>
+</div>
+{% endblock %}

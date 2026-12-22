@@ -7,6 +7,7 @@ from flask import (Blueprint, Response, abort, flash, redirect,
                    render_template, request, url_for)
 
 from db import get_db
+from modules.audit import log_activity
 
 bp = Blueprint("people", __name__, url_prefix="/orang")
 
@@ -177,6 +178,7 @@ def new():
                 [data[f] for f in FIELDS] + [data["aktif"], datetime.now().isoformat(timespec="seconds")],
             )
             get_db().commit()
+            log_activity("data kontak", "simpan", data["nama"], data["kategori"])
             flash(f"{data['nama']} ditambahkan.")
             return redirect(url_for("people.index"))
     return render_template("people/form.html", data=data, errors=errors,
@@ -201,6 +203,7 @@ def edit(pid):
                 [data[f] for f in FIELDS] + [data["aktif"], pid],
             )
             get_db().commit()
+            log_activity("data kontak", "simpan", data["nama"], data["kategori"])
             flash("Perubahan disimpan.")
             return redirect(url_for("people.index"))
     return render_template("people/form.html", data=data, errors=errors,

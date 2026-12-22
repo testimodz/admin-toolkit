@@ -8,6 +8,7 @@ from flask import (Blueprint, Response, abort, flash, redirect, render_template,
                    request, url_for)
 
 from db import get_db
+from modules.audit import log_activity
 from modules.document_layouts import layout_for
 from modules.sales import METODE, ensure_person
 from modules.settings import get_settings
@@ -303,6 +304,8 @@ def slip_form(pid=None):
                 if f.get("simpan_orang"):
                     ensure_person(data["karyawan"], "", "Karyawan")
                 db.commit()
+                log_activity("payroll", "simpan", data.get("nomor", pid),
+                             f"{data.get('karyawan')} diterima {totals(items)['diterima']}")
             except sqlite3.IntegrityError:
                 db.rollback()
                 errors["nomor"] = "Nomor ini sudah dipakai slip gaji lain."
@@ -322,10 +325,14 @@ def slip_delete(pid):
     row = db.execute("SELECT cash_id FROM payslips WHERE id = ?", [pid]).fetchone()
     if row is None:
         abort(404)
+    row = db.execute("SELECT nomor, karyawan FROM payslips WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
     db.execute("DELETE FROM payslips WHERE id = ?", [pid])
     if row["cash_id"]:
         db.execute("DELETE FROM cash WHERE id = ?", [row["cash_id"]])
     db.commit()
+    log_activity("payroll", "hapus", row["nomor"], row["karyawan"])
     flash("Slip gaji dihapus.")
     return redirect(url_for("payroll.slips"))
 

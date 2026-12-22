@@ -4,6 +4,7 @@ from datetime import date, datetime
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from db import get_db
+from modules.audit import log_activity
 from modules.document_layouts import layout_for
 from modules.people import default_category
 from modules.settings import get_settings
@@ -303,6 +304,10 @@ def invoice_form(pid=None):
                 if f.get("simpan_orang"):
                     ensure_person(data["pelanggan"], data["alamat"])
                 db.commit()
+                sub = sum(i["jumlah"] for i in items)
+                tot = breakdown(sub, data["diskon"], data["ppn"])
+                log_activity("transaksi", "simpan", data.get("nomor", pid),
+                             f"{data.get('pelanggan')} total {tot['total']}")
             except sqlite3.IntegrityError:
                 db.rollback()
                 duplicate = db.execute(
@@ -342,7 +347,15 @@ def invoice_status(pid):
 
 @bp.post("/invoice/<int:pid>/hapus")
 def invoice_delete(pid):
-    return _delete("invoices", pid, "sales.invoices", "Invoice")
+    db = get_db()
+    row = db.execute("SELECT nomor, pelanggan FROM invoices WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
+    db.execute("DELETE FROM invoices WHERE id = ?", [pid])
+    db.commit()
+    log_activity("transaksi", "hapus", row["nomor"], row["pelanggan"])
+    flash("Invoice dihapus.")
+    return redirect(url_for("sales.invoices"))
 
 
 @bp.route("/invoice/<int:pid>/cetak")
@@ -403,6 +416,8 @@ def delivery_form(pid=None):
                 if f.get("simpan_orang"):
                     ensure_person(data["penerima"], data["alamat"])
                 db.commit()
+                log_activity("transaksi", "simpan", data.get("nomor", pid),
+                             f"{data.get('penerima')} surat jalan")
             except sqlite3.IntegrityError:
                 db.rollback()
                 errors["nomor"] = "Nomor ini sudah dipakai dokumen lain."
@@ -415,7 +430,15 @@ def delivery_form(pid=None):
 
 @bp.post("/surat-jalan/<int:pid>/hapus")
 def delivery_delete(pid):
-    return _delete("delivery_notes", pid, "sales.deliveries", "Surat jalan")
+    db = get_db()
+    row = db.execute("SELECT nomor, penerima FROM delivery_notes WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
+    db.execute("DELETE FROM delivery_notes WHERE id = ?", [pid])
+    db.commit()
+    log_activity("transaksi", "hapus", row["nomor"], row["penerima"], "surat jalan")
+    flash("Surat jalan dihapus.")
+    return redirect(url_for("sales.deliveries"))
 
 
 @bp.route("/surat-jalan/<int:pid>/cetak")
@@ -506,6 +529,8 @@ def receipt_form(pid=None):
                 if f.get("tandai_lunas") and data["invoice_id"]:
                     db.execute("UPDATE invoices SET status = 'Lunas' WHERE id = ?", [data["invoice_id"]])
                 db.commit()
+                log_activity("transaksi", "simpan", data.get("nomor", pid),
+                             f"{data.get('diterima_dari')} {data.get('jumlah')}")
             except sqlite3.IntegrityError:
                 db.rollback()
                 errors["nomor"] = "Nomor ini sudah dipakai dokumen lain."

@@ -29,6 +29,8 @@
       <td>{{ b.nama }}</td><td class="num">{{ b.ukuran|ukuran }}</td>
       <td class="row-actions">
         <a href="{{ url_for('server.backup_download', nama=b.nama) }}">Unduh</a>
+        <a href="{{ url_for('server.backup_restore', nama=b.nama, ya=1) }}"
+           onclick="return confirm('Pulihkan data dari backup ini? Database saat ini akan dicadangkan terlebih dahulu sebelum dipulihkan.')">Pulihkan</a>
         <form method="post" action="{{ url_for('server.backup_delete', nama=b.nama) }}"
               onsubmit="return confirm('Hapus backup ini?')"><button class="link danger">Hapus</button></form>
       </td>

@@ -2,12 +2,14 @@ from db import get_db
 
 LAYOUTS = (("minimalis", "Minimalis"), ("formal", "Formal"))
 LAYOUT_MODULES = (
-    ("sales", "Penjualan", "Invoice, surat jalan, dan kwitansi"),
+    ("sales", "Transaksi", "Invoice, surat jalan, dan kwitansi"),
     ("finance", "Keuangan", "Laporan kas"),
-    ("payroll", "Penggajian", "Slip gaji karyawan"),
-    ("letters", "Surat & dokumen", "Surat keluar, undangan, dan disposisi"),
+    ("payroll", "Gaji", "Slip gaji karyawan"),
+    ("attendance", "Kehadiran", "Rekap kehadiran dan cuti bulanan"),
+    ("letters", "Surat-surat", "Surat keluar, undangan, dan disposisi"),
 )
-DEFAULT_LAYOUTS = {"sales": "minimalis", "finance": "formal", "payroll": "minimalis", "letters": "formal"}
+DEFAULT_LAYOUTS = {"sales": "minimalis", "finance": "formal", "payroll": "minimalis",
+                   "attendance": "formal", "letters": "formal"}
 LAYOUT_VALUES = {value for value, _ in LAYOUTS}
 
 

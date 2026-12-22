@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Activity Log{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<div class="head">
+  <h1>Aktivitas Sistem</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('server.logs') }}">Lihat log aplikasi</a>
+  </div>
+</div>
+
+<div class="figs">
+  <div><span class="muted">Total aktivitas</span><strong>{{ stats.count }}</strong></div>
+  <div><span class="muted">Aktivitas terbaru</span><strong>{{ stats.recent|length }}</strong></div>
+</div>
+
+<form class="filters" method="get">
+  <select name="modul" aria-label="Modul" style="width:auto">
+    <option value="">Semua modul</option>
+    {% for m in modul_list %}<option {{ 'selected' if modul == m }}>{{ m }}</option>{% endfor %}
+  </select>
+  <input type="search" name="q" value="{{ q }}" placeholder="Cari target, aksi, atau keterangan" aria-label="Cari">
+  <button class="btn ghost">Terapkan</button>
+</form>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Waktu</th><th>Modul</th><th>Aksi</th><th>Target</th><th>Keterangan</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.waktu }}</td>
+      <td>{{ r.modul }}</td>
+      <td>{{ r.aksi }}</td>
+      <td>{{ r.target or '' }}</td>
+      <td>{{ r.detail or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Belum ada aktivitas yang tercatat.</p>
+{% endif %}
+{% endblock %}

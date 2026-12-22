@@ -102,10 +102,11 @@ Jangan hapus folder `data/` jika ingin mempertahankan data. Untuk memindahkan in
 ## Modul
 
 - Data kontak: pelanggan, pemasok, karyawan, dan kategori yang dikelola pengguna
-- Penjualan: invoice, surat jalan, dan kwitansi
+- Transaksi: invoice, surat jalan, dan kwitansi
 - Keuangan: kas masuk/keluar dan laporan
-- Penggajian: slip gaji karyawan beserta catatan kasnya
-- Persuratan dan Dokumen: surat keluar, arsip surat masuk, disposisi, dan template
+- Gaji: slip gaji karyawan beserta catatan kasnya
+- Kehadiran: absensi harian, lembur, cuti, dan rekap bulanan
+- Surat-surat: surat keluar, arsip surat masuk, disposisi, dan template
 - Manajemen Sistem: status server, pengecekan layanan, backup, dan log
 
 ## Keamanan

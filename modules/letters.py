@@ -9,6 +9,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
 from werkzeug.utils import secure_filename
 
 from db import get_db
+from modules.audit import log_activity
 from modules.document_layouts import layout_for
 from modules.sales import ensure_person, people_names
 from modules.settings import get_settings, save_setting
@@ -175,6 +176,8 @@ def out_form(pid=None):
                     db.execute(f"INSERT INTO letters_out ({', '.join(OUT_COLS)}) VALUES ({', '.join('?' * len(OUT_COLS))})",
                                [data[c] for c in OUT_COLS])
                 db.commit()
+                log_activity("surat-surat", "simpan", data.get("nomor", pid),
+                             f"{data.get('perihal')} ke {data.get('tujuan')}")
             except sqlite3.IntegrityError:
                 db.rollback()
                 errors["nomor"] = "Nomor ini sudah dipakai surat lain."
@@ -189,8 +192,13 @@ def out_form(pid=None):
 
 @bp.post("/keluar/<int:pid>/hapus")
 def out_delete(pid):
-    get_db().execute("DELETE FROM letters_out WHERE id = ?", [pid])
-    get_db().commit()
+    db = get_db()
+    row = db.execute("SELECT nomor, tujuan FROM letters_out WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
+    db.execute("DELETE FROM letters_out WHERE id = ?", [pid])
+    db.commit()
+    log_activity("surat-surat", "hapus", row["nomor"], row["tujuan"])
     flash("Surat dihapus.")
     return redirect(url_for("letters.out_list"))
 
@@ -254,6 +262,8 @@ def in_form(pid=None):
             db.commit()
             if old_file and old_file != data.get("file"):
                 remove_file(old_file)
+            log_activity("surat-surat", "simpan", data.get("nomor_surat", pid),
+                         f"{data.get('pengirim')} {data.get('perihal')}")
             flash("Surat masuk disimpan.")
             return redirect(url_for("letters.in_list"))
     return render_template("letters/in_form.html", tab="in", data=data, errors=errors, editing=editing,
@@ -278,11 +288,15 @@ def in_status(pid):
 
 @bp.post("/masuk/<int:pid>/hapus")
 def in_delete(pid):
-    row = get_db().execute("SELECT file FROM letters_in WHERE id = ?", [pid]).fetchone()
-    get_db().execute("DELETE FROM letters_in WHERE id = ?", [pid])
-    get_db().commit()
-    if row:
+    db = get_db()
+    row = db.execute("SELECT nomor_surat, pengirim FROM letters_in WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
+    db.execute("DELETE FROM letters_in WHERE id = ?", [pid])
+    db.commit()
+    if row["file"]:
         remove_file(row["file"])
+    log_activity("surat-surat", "hapus", row["nomor_surat"], row["pengirim"])
     flash("Surat masuk dihapus.")
     return redirect(url_for("letters.in_list"))
 

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah kehadiran' if editing else 'Catat kehadiran' }}{% endblock %}
+{% block content %}
+{% include "attendance/_tabs.html" %}
+<h1>{{ 'Ubah kehadiran' if editing else 'Catat kehadiran' }}</h1>
+
+<form method="post" class="form">
+  <div class="two">
+    <label>Tanggal
+      <input type="date" name="tanggal" value="{{ data.tanggal or '' }}" required>
+      {% if errors.tanggal %}<span class="err">{{ errors.tanggal }}</span>{% endif %}
+    </label>
+    <label>Status
+      <select name="status">{% for s in status_list %}<option {{ 'selected' if data.status == s }}>{{ s }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label>Karyawan
+    <input name="karyawan" list="people" value="{{ data.karyawan or '' }}" required autocomplete="off" autofocus>
+    <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
+    {% if errors.karyawan %}<span class="err">{{ errors.karyawan }}</span>{% endif %}
+  </label>
+  <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data Kontak. Simpan sekalian sebagai karyawan.</label>
+  <div class="two">
+    <label>Jam masuk
+      <input type="time" name="jam_masuk" value="{{ data.jam_masuk or '' }}">
+      {% if errors.jam_masuk %}<span class="err">{{ errors.jam_masuk }}</span>{% endif %}
+    </label>
+    <label>Jam pulang
+      <input type="time" name="jam_pulang" value="{{ data.jam_pulang or '' }}">
+      {% if errors.jam_pulang %}<span class="err">{{ errors.jam_pulang }}</span>{% endif %}
+    </label>
+  </div>
+  <label>Lembur (jam)
+    <input type="number" name="lembur" min="0" step="any" value="{{ data.lembur or '' }}" placeholder="0">
+    <span class="hint">Kosongkan bila tidak lembur.</span>
+  </label>
+  <label>Keterangan <textarea name="keterangan" rows="2">{{ data.keterangan or '' }}</textarea></label>
+  <div class="actions">
+    <button class="btn">{{ 'Simpan perubahan' if editing else 'Simpan' }}</button>
+    <a class="btn ghost" href="{{ url_for('attendance.index') }}">Batal</a>
+  </div>
+</form>
+<script src="{{ url_for('static', filename='people.js') }}"></script>
+{% endblock %}

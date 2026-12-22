@@ -20,6 +20,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
                    request, send_from_directory, url_for)
 
 from db import get_db
+from modules.audit import activity_list, activity_stats
 from modules.settings import save_setting
 from util import tgl
 
@@ -342,6 +343,30 @@ def backup_download(nama):
     return send_from_directory(backup_dir(), nama, as_attachment=True)
 
 
+@bp.route("/backup/<nama>/pulih")
+def backup_restore(nama):
+    """Pulihkan database dari file backup ZIP. Konfirmasi keras via parameter ?ya=1."""
+    if not BACKUP_RE.match(nama) or not (backup_dir() / nama).exists():
+        abort(404)
+    if request.args.get("ya") != "1":
+        flash("Konfirmasi pemulihan backup diperlukan.")
+        return redirect(url_for("server.backups"))
+    try:
+        target = make_backup("sebelum-pulih-" + nama)
+        tmp_restore = backup_dir() / f"_restore-{nama}.tmp"
+        with zipfile.ZipFile(backup_dir() / nama) as z:
+            z.extract("toolkit.db", tmp_restore.parent)
+        db_path = Path(current_app.config["DATABASE"])
+        db_path.unlink(missing_ok=True)
+        (tmp_restore.parent / "toolkit.db").replace(db_path)
+        log.info("Backup dipulihkan: %s (sebelumnya dicadangkan ke %s)", nama, target.name)
+        flash(f"Data berhasil dipulihkan dari {nama}. Cadangan sebelum pemulihan: {target.name}")
+    except Exception:
+        log.exception("Pulih backup gagal")
+        flash("Gagal memulihkan backup. Lihat tab Log untuk detailnya.")
+    return redirect(url_for("server.backups"))
+
+
 @bp.post("/backup/<nama>/hapus")
 def backup_delete(nama):
     if not BACKUP_RE.match(nama):
@@ -383,3 +408,43 @@ def logs():
             journal = "journalctl terlalu lama merespons."
     return render_template("server/log.html", tab="log", lines=tail(current_app.config["LOG_FILE"]),
                            units=units, unit=unit, n=n, journal=journal)
+
+
+@bp.route("/aktivitas")
+def activity():
+    modul = request.args.get("modul", "")
+    q = request.args.get("q", "").strip()
+    stats = activity_stats()
+    rows = activity_list(modul=modul or None, q=q, limit=200)
+    modul_list = [r["modul"] for r in get_db().execute(
+        "SELECT DISTINCT modul FROM activity_log ORDER BY modul")]
+    return render_template("server/activity.html", tab="activity", stats=stats, rows=rows,
+                           modul_list=modul_list, modul=modul, q=q)
+
+
+@bp.route("/maintenance")
+def maintenance():
+    db = get_db()
+    tables = [r["name"] for r in db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+    integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+    table_stats = []
+    for t in tables:
+        try:
+            n = db.execute(f"SELECT COUNT(*) AS n FROM [{t}]").fetchone()["n"]
+            table_stats.append({"nama": t, "baris": n})
+        except sqlite3.Error:
+            table_stats.append({"nama": t, "baris": None})
+    flash_message = None
+    if request.args.get("aksi") == "vacuum":
+        db.execute("VACUUM")
+        db.commit()
+        log.info("Database vacuum dilakukan")
+        flash_message = "Database vacuum selesai (ruang kosong dikembalikan ke sistem)."
+    elif request.args.get("aksi") == "reindex":
+        db.execute("REINDEX")
+        db.commit()
+        log.info("Database reindex dilakukan")
+        flash_message = "Reindex selesai (indeks database dibangun ulang)."
+    return render_template("server/maintenance.html", tab="maintenance", tables=table_stats,
+                           integrity=integrity, flash_message=flash_message)

@@ -1,0 +1,5 @@
+<nav class="tabs">
+  <a href="{{ url_for('attendance.index', bulan=filters.bulan if filters is defined else '') }}" class="{{ 'on' if tab == 'harian' }}">Absensi harian</a>
+  <a href="{{ url_for('attendance.bulk_index') }}" class="{{ 'on' if tab == 'bulk' }}">Absensi massal</a>
+  <a href="{{ url_for('attendance.recap', bulan=filters.bulan if filters is defined else '') }}" class="{{ 'on' if tab == 'recap' }}">Rekap bulanan</a>
+</nav>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Absensi massal{% endblock %}
+{% block content %}
+{% include "attendance/_tabs.html" %}
+<div class="head">
+  <h1>Absensi Massal</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('attendance.index') }}">Kembali ke absensi harian</a>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <label>Tanggal <input type="date" name="tanggal" value="{{ target }}" required></label>
+  <button class="btn ghost">Tampilkan</button>
+</form>
+
+<form method="post" class="form wide">
+  <input type="hidden" name="tanggal" value="{{ target }}">
+  <p class="hint">Default: semua Hadir. Ubah status/jam/lembur yang perlu, klik Simpan. Baris yang dibiarkan Hadir tanpa jam/lembur/keterangan tidak disimpan.</p>
+
+  <div class="scroll">
+  <table>
+    <thead>
+      <tr><th>Karyawan</th><th>Status</th><th>Jam masuk</th><th>Jam pulang</th><th class="num">Lembur (jam)</th><th>Keterangan</th></tr>
+    </thead>
+    <tbody>
+    {% for nama in employees %}
+      <tr>
+        <td><strong>{{ nama }}</strong></td>
+        <td style="width:10rem">
+          <select name="status_{{ nama }}">{% for s in status_list %}<option {{ 'selected' if existing.get(nama, {}).status == s else 'selected' if s == 'Hadir' and not existing.get(nama) }}>{{ s }}</option>{% endfor %}</select>
+        </td>
+        <td style="width:8rem"><input type="time" name="jam_masuk_{{ nama }}" value="{{ existing.get(nama, {}).jam_masuk or '' }}"></td>
+        <td style="width:8rem"><input type="time" name="jam_pulang_{{ nama }}" value="{{ existing.get(nama, {}).jam_pulang or '' }}"></td>
+        <td style="width:8rem"><input type="number" name="lembur_{{ nama }}" min="0" step="any" value="{{ existing.get(nama, {}).lembur if existing.get(nama, {}).lembur not in (0, None, '') else '' }}" placeholder="0"></td>
+        <td><input name="keterangan_{{ nama }}" value="{{ existing.get(nama, {}).keterangan or '' }}" placeholder="Opsional"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div class="actions">
+    <button class="btn">Simpan semua</button>
+    <a class="btn ghost" href="{{ url_for('attendance.index') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

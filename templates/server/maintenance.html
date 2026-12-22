@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Database Maintenance{% endblock %}
+{% block content %}
+{% include "server/_tabs.html" %}
+<div class="head">
+  <h1>Maintenance Database</h1>
+</div>
+
+{% if flash_message %}
+<p class="flash" role="status">{{ flash_message }}</p>
+{% endif %}
+
+<div class="figs">
+  <div><span class="muted">Integritas</span><strong {% if integrity != 'ok' %}style="color: var(--danger)"{% endif %}>{{ integrity }}</strong></div>
+  <div><span class="muted">Tabel</span><strong>{{ tables|length }}</strong></div>
+</div>
+
+<div class="actions" style="margin-bottom:1rem">
+  <a class="btn" href="{{ url_for('server.maintenance', aksi='vacuum') }}" onclick="return confirm('Jalankan VACUUM database? Ini akan membangun ulang database dan bisa memerlukan waktu.')">Vacuum database</a>
+  <a class="btn ghost" href="{{ url_for('server.maintenance', aksi='reindex') }}" onclick="return confirm('Jalankan REINDEX database?')">Rebuild indeks</a>
+</div>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Tabel</th><th class="num">Baris</th></tr></thead>
+  <tbody>
+  {% for t in tables %}
+    <tr>
+      <td>{{ t.nama }}</td>
+      <td class="num">{{ t.baris if t.baris is not none else '-' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

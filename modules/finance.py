@@ -8,6 +8,7 @@ from flask import (Blueprint, Response, abort, flash, redirect, render_template,
                    request, url_for)
 
 from db import get_db
+from modules.audit import log_activity
 from modules.document_layouts import layout_for
 from modules.sales import METODE
 from modules.settings import get_settings
@@ -116,6 +117,8 @@ def form(pid=None):
                 db.execute(f"INSERT INTO cash ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
                            [data[c] for c in cols])
             db.commit()
+            log_activity("keuangan", "simpan", str(data.get("id") or ""),
+                         f"{data.get('jenis')} {data.get('keterangan')} {data.get('jumlah')}")
             flash("Transaksi disimpan.")
             return redirect(url_for("finance.index", bulan=data["tanggal"][:7]))
     cats = KATEGORI + [r["kategori"] for r in db.execute(
@@ -126,8 +129,13 @@ def form(pid=None):
 
 @bp.post("/<int:pid>/hapus")
 def delete(pid):
-    get_db().execute("DELETE FROM cash WHERE id = ?", [pid])
-    get_db().commit()
+    db = get_db()
+    row = db.execute("SELECT tanggal, jenis, keterangan FROM cash WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
+    db.execute("DELETE FROM cash WHERE id = ?", [pid])
+    db.commit()
+    log_activity("keuangan", "hapus", str(row["tanggal"]), f"{row['jenis']} {row['keterangan']}")
     flash("Transaksi dihapus.")
     return redirect(request.referrer or url_for("finance.index"))
 

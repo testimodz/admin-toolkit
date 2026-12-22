@@ -6,7 +6,7 @@ from flask import Flask, render_template
 
 import db
 import util
-from modules import finance, letters, payroll, people, sales, server, settings
+from modules import attendance, audit, finance, letters, payroll, people, sales, server, settings
 
 BASE = Path(__file__).parent
 
@@ -15,13 +15,15 @@ BASE = Path(__file__).parent
 MODULES = [
     {"icon": "users", "label": "Data Kontak", "endpoint": "people.index", "ready": True,
      "desc": "Pelanggan, pemasok, karyawan, dan pihak lainnya"},
-    {"icon": "receipt", "label": "Penjualan", "endpoint": "sales.index", "ready": True,
+    {"icon": "receipt", "label": "Transaksi", "endpoint": "sales.index", "ready": True,
      "desc": "Invoice, surat jalan, dan kwitansi"},
     {"icon": "wallet", "label": "Keuangan", "endpoint": "finance.index", "ready": True,
      "desc": "Pencatatan kas dan laporan keuangan"},
-    {"icon": "payroll", "label": "Penggajian", "endpoint": "payroll.index", "ready": True,
+    {"icon": "payroll", "label": "Gaji", "endpoint": "payroll.index", "ready": True,
      "desc": "Slip gaji karyawan beserta catatan kasnya"},
-    {"icon": "mail", "label": "Persuratan dan Dokumen", "endpoint": "letters.index", "ready": True,
+    {"icon": "attendance", "label": "Kehadiran", "endpoint": "attendance.index", "ready": True,
+     "desc": "Absensi harian, lembur, cuti, dan rekap bulanan"},
+    {"icon": "mail", "label": "Surat-surat", "endpoint": "letters.index", "ready": True,
      "desc": "Surat umum, arsip, disposisi, dan penomoran"},
     {"icon": "server", "label": "Manajemen Sistem", "endpoint": "server.index", "ready": True,
      "desc": "Status server, pengecekan layanan, backup, dan log"},
@@ -51,7 +53,7 @@ def create_app():
         logger.setLevel(logging.INFO)
 
     db.init_app(app, [people.SCHEMA, sales.SCHEMA, finance.SCHEMA, letters.SCHEMA, server.SCHEMA,
-                      payroll.SCHEMA])
+                      payroll.SCHEMA, attendance.SCHEMA, audit.SCHEMA])
     app.register_blueprint(settings.bp)
     app.register_blueprint(people.bp)
     app.register_blueprint(sales.bp)
@@ -59,6 +61,7 @@ def create_app():
     app.register_blueprint(letters.bp)
     app.register_blueprint(server.bp)
     app.register_blueprint(payroll.bp)
+    app.register_blueprint(attendance.bp)
 
     for fn in (util.rp, util.tgl, util.qty):
         app.add_template_filter(fn, fn.__name__)
@@ -72,7 +75,8 @@ def create_app():
     def home():
         return render_template("home.html", today=util.hari_ini(), stats=people.stats(), sales=sales.stats(),
                                cash=finance.stats(), letters=letters.stats(),
-                               server=server.stats(), payroll=payroll.stats())
+                               server=server.stats(), payroll=payroll.stats(),
+                               presence=attendance.stats())
 
     logger.info("Aplikasi dimulai")
     return app

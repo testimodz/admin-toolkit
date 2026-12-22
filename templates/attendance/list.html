@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Kehadiran{% endblock %}
+{% block content %}
+{% include "attendance/_tabs.html" %}
+<div class="head">
+  <h1>Kehadiran</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('attendance.export', **filters) }}">Ekspor CSV</a>
+    <a class="btn ghost" href="{{ url_for('attendance.bulk_index') }}">Absensi massal</a>
+    <a class="btn" href="{{ url_for('attendance.form') }}">Catat kehadiran</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <input type="month" name="bulan" value="{{ filters.bulan }}" aria-label="Bulan" style="width:auto">
+  <select name="status" aria-label="Status">
+    <option value="">Semua status</option>
+    {% for s in status_list %}<option {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+  </select>
+  <input type="search" name="q" value="{{ filters.q }}" placeholder="Cari karyawan atau keterangan" aria-label="Cari">
+  <button class="btn ghost">Terapkan</button>
+</form>
+
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Tanggal</th><th>Karyawan</th><th>Status</th><th>Jam masuk</th><th>Jam pulang</th><th class="num">Lembur (jam)</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.tanggal|tgl }}</td>
+      <td>{{ r.karyawan }}</td>
+      <td><span class="tag {{ 'ok' if r.status == 'Hadir' else 'warn' if r.status in ('Izin', 'Sakit', 'Cuti') else 'bad' if r.status == 'Alpa' }}">{{ r.status }}</span></td>
+      <td>{{ r.jam_masuk or '' }}</td>
+      <td>{{ r.jam_pulang or '' }}</td>
+      <td class="num">{{ r.lembur|qty if r.lembur else '' }}</td>
+      <td class="row-actions">
+        <a href="{{ url_for('attendance.form', pid=r.id) }}">Ubah</a>
+        <form method="post" action="{{ url_for('attendance.delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus catatan kehadiran {{ r.karyawan|e }}? Data tidak bisa dikembalikan.')">
+          <button class="link danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">{{ rows|length }} catatan ditampilkan, {{ hadir }} hadir.</p>
+{% else %}
+<p class="empty">Belum ada catatan kehadiran pada periode ini. Ubah filter atau <a href="{{ url_for('attendance.form') }}">catat kehadiran</a>.</p>
+{% endif %}
+{% endblock %}
