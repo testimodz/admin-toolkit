@@ -73,7 +73,7 @@
   {% for m in modules %}
   <li>
     {{ ic.icon(m.icon) }}
-    {% if m.ready %}<a href="{{ url_for(m.endpoint) }}">{{ m.label }}</a>{% else %}<span class="soon">{{ m.label }} (belum dibuat)</span>{% endif %}
+    {% if m.ready %}<a href="{{ url_for(m.endpoint) }}">{{ m.label }}</a>{% else %}<span class="soon">{{ m.label }} <span class="muted">(disembunyikan)</span></span>{% endif %}
     <span class="muted">{{ m.desc }}</span>
   </li>
   {% endfor %}

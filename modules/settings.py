@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageOps, UnidentifiedImageError
 
 from db import get_db
 from modules.document_layouts import LAYOUTS, LAYOUT_MODULES, LAYOUT_VALUES, get_layouts
+from modules.modules_registry import MODULES_DEF
 
 bp = Blueprint("settings", __name__, url_prefix="/pengaturan")
 
@@ -19,6 +20,8 @@ SETTING_KEYS = {
     "kode_surat": "Kode nomor surat keluar (contoh: SK)",
 }
 DEFAULT_WARNA = "#0f6e6e"
+MODULE_TAB = "modul"
+TABS = {"usaha", "tampilan", MODULE_TAB}
 LOGO_TYPES = {"image/png", "image/jpeg", "image/webp"}
 LOGO_MAX = 2 * 1024 * 1024
 LOGO_MAX_PIXELS = 20_000_000
@@ -28,7 +31,6 @@ LETTERHEAD_TYPES = {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEB
 LETTERHEAD_MAX = 2 * 1024 * 1024
 ZOOM_MIN = 50
 ZOOM_MAX = 150
-TABS = {"usaha", "tampilan"}
 
 
 def _rgb(h):
@@ -200,6 +202,16 @@ def save_setting(key, value):
                      "ON CONFLICT(key) DO UPDATE SET value = excluded.value", [key, value])
 
 
+def module_settings():
+    """Ambil status aktif/nonaktif tiap modul dari settings (default aktif)."""
+    values = {m["endpoint"]: True for m in MODULES_DEF}
+    for row in get_db().execute("SELECT key, value FROM settings WHERE substr(key, 1, 6) = 'modul_'"):
+        ep = row["key"][6:]
+        if ep in values:
+            values[ep] = row["value"] == "1"
+    return values
+
+
 @bp.route("/", methods=["GET", "POST"])
 def index():
     tab = request.values.get("tab", "usaha")
@@ -209,7 +221,12 @@ def index():
     if request.method == "POST":
         form = request.form
         errors = []
-        if tab == "usaha":
+        if tab == MODULE_TAB:
+            for m in MODULES_DEF:
+                ep = m["endpoint"]
+                save_setting("modul_" + ep, "1" if form.get("modul_" + ep) else "0")
+            message = "Pengaturan modul disimpan."
+        elif tab == "usaha":
             for key in SETTING_KEYS:
                 save_setting(key, form.get(key, "").strip())
             message = "Data usaha disimpan."
@@ -280,4 +297,5 @@ def index():
 
     return render_template("settings.html", tab=tab, settings=get_settings(),
                            labels=SETTING_KEYS, layout_modules=LAYOUT_MODULES,
-                           layout_options=LAYOUTS, layouts=get_layouts())
+                           layout_options=LAYOUTS, layouts=get_layouts(),
+                           module_defs=MODULES_DEF, module_active=module_settings())

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Satuan Barang{% endblock %}
+{% block content %}
+{% include "sales/_tabs.html" %}
+<div class="head">
+  <h1>Satuan Barang</h1>
+  <a class="btn ghost" href="{{ url_for('sales.invoices') }}">Kembali</a>
+</div>
+
+<p class="muted">Daftar satuan ini muncul sebagai pilihan otomatis di kolom Satuan pada form invoice dan surat jalan. Kamu tetap bisa mengetik satuan lain.</p>
+
+<form method="post" class="form">
+  <label>Nama satuan
+    <input name="nama" maxlength="30" required autofocus>
+    {% if errors.nama %}<span class="err">{{ errors.nama }}</span>{% endif %}
+  </label>
+  <div class="actions"><button class="btn">Tambah satuan</button></div>
+</form>
+
+<h2>Satuan tersedia</h2>
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Nama satuan</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.nama }}</td>
+      <td class="row-actions">
+        <form method="post" action="{{ url_for('sales.unit_delete', pid=r.id) }}"
+              onsubmit="return confirm('Hapus satuan {{ r.nama|e }}?')">
+          <button class="link danger">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Belum ada satuan.</p>
+{% endif %}
+{% endblock %}

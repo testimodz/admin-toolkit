@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS receipts (
     tanggal TEXT NOT NULL, invoice_id INTEGER REFERENCES invoices(id) ON DELETE SET NULL,
     diterima_dari TEXT NOT NULL, jumlah INTEGER NOT NULL, untuk TEXT NOT NULL,
     metode TEXT NOT NULL DEFAULT 'Tunai');
+CREATE TABLE IF NOT EXISTS units (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nama TEXT NOT NULL COLLATE NOCASE UNIQUE);
 """
 
 
@@ -304,7 +307,7 @@ def invoice_form(pid=None):
                 if f.get("simpan_orang"):
                     ensure_person(data["pelanggan"], data["alamat"])
                 db.commit()
-                sub = sum(i["jumlah"] for i in items)
+                sub = sum(rnd(i["qty"] * i["harga"]) for i in items)
                 tot = breakdown(sub, data["diskon"], data["ppn"])
                 log_activity("transaksi", "simpan", data.get("nomor", pid),
                              f"{data.get('pelanggan')} total {tot['total']}")
@@ -327,7 +330,7 @@ def invoice_form(pid=None):
     return render_template("sales/invoice_form.html", tab="invoice", data=data, items=items,
                            errors=errors, editing=editing, statuses=STATUS, people=people_names(),
                            has_delivery=has_delivery, create_delivery=create_delivery,
-                           metode=METODE, receipt_method=receipt_method)
+                           metode=METODE, receipt_method=receipt_method, units=units())
 
 
 @bp.post("/invoice/<int:pid>/status")
@@ -425,7 +428,7 @@ def delivery_form(pid=None):
                 flash("Surat jalan disimpan.")
                 return redirect(url_for("sales.deliveries"))
     return render_template("sales/delivery_form.html", tab="delivery", data=data, items=items,
-                           errors=errors, editing=editing, people=people_names())
+                           errors=errors, editing=editing, people=people_names(), units=units())
 
 
 @bp.post("/surat-jalan/<int:pid>/hapus")
@@ -557,3 +560,53 @@ def receipt_print(pid):
     data["untuk"] = receipt_description(data["invoice_id"], data["untuk"])
     return render_template("sales/print_receipt.html", d=data, s=get_settings(),
                            terbilang=terbilang(row["jumlah"]), layout=layout_for("sales"))
+
+# ---------- satuan barang ----------
+
+DEFAULT_UNITS = ["pcs", "unit", "kg", "gram", "liter", "meter", "box", "lembar",
+                 "paket", "lusin", "dus", "botol", "roll", "set", "ekor"]
+
+
+def units():
+    """Daftar satuan barang untuk saran input (datalist)."""
+    rows = get_db().execute("SELECT nama FROM units ORDER BY nama COLLATE NOCASE").fetchall()
+    if not rows:
+        db = get_db()
+        db.executemany("INSERT OR IGNORE INTO units (nama) VALUES (?)", [[u] for u in DEFAULT_UNITS])
+        db.commit()
+        rows = db.execute("SELECT nama FROM units ORDER BY nama COLLATE NOCASE").fetchall()
+    return [r["nama"] for r in rows]
+
+
+@bp.route("/satuan", methods=["GET", "POST"])
+def units_page():
+    db, errors = get_db(), {}
+    if request.method == "POST":
+        nama = request.form.get("nama", "").strip()
+        if not nama:
+            errors["nama"] = "Nama satuan wajib diisi."
+        elif len(nama) > 30:
+            errors["nama"] = "Nama satuan maksimal 30 karakter."
+        elif db.execute("SELECT 1 FROM units WHERE nama = ? COLLATE NOCASE", [nama]).fetchone():
+            errors["nama"] = "Satuan tersebut sudah ada."
+        else:
+            db.execute("INSERT INTO units (nama) VALUES (?)", [nama])
+            db.commit()
+            log_activity("transaksi", "simpan", nama, "satuan baru")
+            flash(f"Satuan {nama} ditambahkan.")
+            return redirect(url_for("sales.units_page"))
+    units()  # pastikan seed terisi
+    rows = db.execute("SELECT * FROM units ORDER BY nama COLLATE NOCASE").fetchall()
+    return render_template("sales/units.html", tab="units", rows=rows, errors=errors)
+
+
+@bp.post("/satuan/<int:pid>/hapus")
+def unit_delete(pid):
+    row = get_db().execute("SELECT nama FROM units WHERE id = ?", [pid]).fetchone()
+    if row is None:
+        abort(404)
+    get_db().execute("DELETE FROM units WHERE id = ?", [pid])
+    get_db().commit()
+    log_activity("transaksi", "hapus", row["nama"], "satuan")
+    flash(f"Satuan {row['nama']} dihapus.")
+    return redirect(url_for("sales.units_page"))

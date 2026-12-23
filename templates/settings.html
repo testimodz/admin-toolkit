@@ -5,9 +5,34 @@
 <nav class="tabs" aria-label="Pengaturan">
   <a href="{{ url_for('settings.index', tab='usaha') }}" {% if tab == 'usaha' %}class="on" aria-current="page"{% endif %}>Data usaha</a>
   <a href="{{ url_for('settings.index', tab='tampilan') }}" {% if tab == 'tampilan' %}class="on" aria-current="page"{% endif %}>Tampilan dokumen</a>
+  <a href="{{ url_for('settings.index', tab='modul') }}" {% if tab == 'modul' %}class="on" aria-current="page"{% endif %}>Modul</a>
 </nav>
 
-{% if tab == 'usaha' %}
+{% if tab == 'modul' %}
+<form method="post" class="form wide">
+  <input type="hidden" name="tab" value="modul">
+  <p class="muted">Pilih modul yang ditampilkan di sidebar dan beranda. Modul yang tidak aktif tetap bisa diakses lewat alamat langsung, tapi tidak muncul di menu.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Aktif</th><th>Modul</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for m in module_defs %}
+      <tr>
+        <td style="width:4rem">
+          <input type="checkbox" name="modul_{{ m.endpoint }}" value="1"
+                 style="width:auto" {{ 'checked' if module_active.get(m.endpoint, True) }}
+                 aria-label="Aktifkan {{ m.label }}">
+        </td>
+        <td><strong>{{ m.label }}</strong></td>
+        <td class="muted">{{ m.desc }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="actions"><button class="btn">Simpan pengaturan modul</button></div>
+</form>
+{% elif tab == 'usaha' %}
 <form method="post" class="form">
   <input type="hidden" name="tab" value="usaha">
   {% for key, label in labels.items() %}

@@ -7,29 +7,12 @@ from flask import Flask, render_template
 import db
 import util
 from modules import attendance, audit, finance, letters, payroll, people, sales, server, settings
+from modules.modules_registry import build_modules, is_bottom
 
 BASE = Path(__file__).parent
 
 # Tambah modul baru: buat blueprint di modules/, daftarkan di create_app(),
-# lalu ubah ready=True di sini.
-MODULES = [
-    {"icon": "users", "label": "Data Kontak", "endpoint": "people.index", "ready": True,
-     "desc": "Pelanggan, pemasok, karyawan, dan pihak lainnya"},
-    {"icon": "receipt", "label": "Transaksi", "endpoint": "sales.index", "ready": True,
-     "desc": "Invoice, surat jalan, dan kwitansi"},
-    {"icon": "wallet", "label": "Keuangan", "endpoint": "finance.index", "ready": True,
-     "desc": "Pencatatan kas dan laporan keuangan"},
-    {"icon": "payroll", "label": "Gaji", "endpoint": "payroll.index", "ready": True,
-     "desc": "Slip gaji karyawan beserta catatan kasnya"},
-    {"icon": "attendance", "label": "Kehadiran", "endpoint": "attendance.index", "ready": True,
-     "desc": "Absensi harian, lembur, cuti, dan rekap bulanan"},
-    {"icon": "mail", "label": "Surat-surat", "endpoint": "letters.index", "ready": True,
-     "desc": "Surat umum, arsip, disposisi, dan penomoran"},
-    {"icon": "server", "label": "Manajemen Sistem", "endpoint": "server.index", "ready": True,
-     "desc": "Status server, pengecekan layanan, backup, dan log"},
-]
-
-
+# lalu tambahkan entri di modules/modules_registry.py.
 def create_app():
     app = Flask(__name__)
     app.config["DATABASE"] = BASE / "data" / "toolkit.db"
@@ -69,7 +52,9 @@ def create_app():
 
     @app.context_processor
     def inject_modules():
-        return {"modules": MODULES, "brand": settings.get_settings()}
+        return {"modules": build_modules(settings.get_settings()),
+                "is_bottom": is_bottom,
+                "brand": settings.get_settings()}
 
     @app.route("/")
     def home():

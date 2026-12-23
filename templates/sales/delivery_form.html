@@ -17,6 +17,7 @@
   <label>Penerima
     <input name="penerima" list="people" value="{{ data.penerima or '' }}" required autocomplete="off">
     <datalist id="people">{% for n in people %}<option value="{{ n.nama }}" data-alamat="{{ n.alamat or '' }}">{% endfor %}</datalist>
+    <datalist id="unit-list">{% for u in units %}<option value="{{ u }}">{% endfor %}</datalist>
     {% if errors.penerima %}<span class="err">{{ errors.penerima }}</span>{% endif %}
   </label>
   <label class="check" data-new-person hidden><input type="checkbox" name="simpan_orang"> Nama ini belum ada di Data Kontak. Simpan sekalian.</label>

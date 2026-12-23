@@ -20,15 +20,21 @@
       <nav aria-label="Menu utama">
         <a href="{{ url_for('home') }}" {% if ep == 'home' %}class="on" aria-current="page"{% endif %}>{{ ic.icon('home') }}Beranda</a>
         {% for m in modules %}
-          {% if m.ready %}
+          {% if m.ready and not is_bottom(m.endpoint) %}
             {% set here = ep.split('.')[0] == m.endpoint.split('.')[0] %}
             <a href="{{ url_for(m.endpoint) }}" {% if here %}class="on" aria-current="page"{% endif %}>{{ ic.icon(m.icon) }}{{ m.label }}</a>
-          {% else %}
-            <span class="soon" title="Belum dibuat">{{ ic.icon(m.icon) }}{{ m.label }}</span>
           {% endif %}
         {% endfor %}
       </nav>
-      <a class="foot {{ 'on' if ep == 'settings.index' }}" href="{{ url_for('settings.index') }}">{{ ic.icon('settings') }}Pengaturan</a>
+      <nav class="side-bottom" aria-label="Menu sistem">
+        {% for m in modules %}
+          {% if m.ready and is_bottom(m.endpoint) %}
+            {% set here = ep.split('.')[0] == m.endpoint.split('.')[0] %}
+            <a href="{{ url_for(m.endpoint) }}" {% if here %}class="on" aria-current="page"{% endif %}>{{ ic.icon(m.icon) }}{{ m.label }}</a>
+          {% endif %}
+        {% endfor %}
+        <a href="{{ url_for('settings.index') }}" {% if ep == 'settings.index' %}class="on" aria-current="page"{% endif %}>{{ ic.icon('settings') }}Pengaturan</a>
+      </nav>
     </aside>
     <button class="sidebar-toggle" id="sidebar-toggle" type="button"
             aria-label="Sembunyikan menu" title="Sembunyikan menu"
